@@ -78,11 +78,14 @@ Peran hanya diubah oleh fungsi database di server, tidak pernah oleh aplikasi.
 
 ```
 lib/
-  domain/     Aturan murni Dart + unit test (haversine, status, duplikat, Terlambat, poin)
-  data/       Akses Supabase (repository)
-  features/   Layar dan logika per fitur (warga, petugas, admin, onboarding)
+  core/      Tema, warna, dan konfigurasi runtime
+  domain/    Aturan murni Dart + unit test (haversine, status, duplikat, Terlambat, poin)
+  data/      Akses Supabase (repository)
+  features/  Layar dan logika per fitur (warga, petugas, admin, onboarding)
 supabase/
   migrations/ Skema SQL, trigger, fungsi, dan kebijakan RLS
+docs/
+  fitur/     Dokumentasi setiap fitur
 ```
 
 Prinsip utama:
@@ -110,8 +113,8 @@ Prinsip utama:
 
 1. **Clone repositori**
    ```bash
-   git clone https://github.com/<username>/saber.git
-   cd saber
+   git clone https://github.com/dikapradnyanta/saber-sapu-bersih.git
+   cd saber-sapu-bersih
    ```
 
 2. **Pasang dependensi**
@@ -169,6 +172,15 @@ Tiga contoh uji yang harus lulus di Dart maupun SQL:
 
 ---
 
+## Alur Kerja Git
+
+Semua perubahan masuk lewat Pull Request: `feature/<nama-fitur>` → `staging` → `main`.
+CI menjalankan `flutter analyze` dan `flutter test` untuk setiap PR, dan `staging` serta `main` dilindungi agar tidak bisa di-push langsung.
+
+Aturan lengkap ada di [docs/README.md](docs/README.md).
+
+---
+
 ## Tim
 
 Kelompok 4
@@ -184,6 +196,10 @@ Kelompok 4
 ## Panduan Desain
 
 Gaya visual aplikasi ada di [design.md](design.md).
+
+## Dokumentasi Fitur
+
+Setiap fitur punya dokumen di [docs/fitur/](docs/fitur). Template dan aturan lengkap ada di [docs/README.md](docs/README.md).
 
 ## Lisensi
 
