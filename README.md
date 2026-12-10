@@ -195,7 +195,10 @@ Kelompok 4
 
 ## Panduan Desain
 
-Gaya visual aplikasi ada di [design.md](design.md).
+Sumber desain tunggal Saber adalah **Google Stitch**: https://stitch.google.com/projects/12279516380436188162
+
+- Pemetaan layar Stitch ke tugas: [docs/desain-layar.md](docs/desain-layar.md)
+- Gaya visual (warna, tipografi, radius, jarak): [design.md](design.md)
 
 ## Dokumentasi Fitur
 
