@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'core/app_env.dart';
+import 'core/app_router.dart';
 import 'core/theme.dart';
+import 'data/repository_factory.dart';
+import 'data/repository_scope.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,14 +17,14 @@ class SaberApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Saber',
-      debugShowCheckedModeBanner: false,
-      theme: buildSaberTheme(),
-      home: const Scaffold(
-        body: Center(
-          child: Text('Saber - Sapu Bersih Sampah Liar'),
-        ),
+    return SaberScope(
+      repository: createSaberRepository(),
+      child: MaterialApp(
+        title: 'Saber',
+        debugShowCheckedModeBanner: false,
+        theme: buildSaberTheme(),
+        initialRoute: SaberRoutes.splash,
+        routes: buildSaberRoutes(),
       ),
     );
   }
