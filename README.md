@@ -204,6 +204,10 @@ Sumber desain tunggal Saber adalah **Google Stitch**: https://stitch.google.com/
 
 Setiap fitur punya dokumen di [docs/fitur/](docs/fitur). Template dan aturan lengkap ada di [docs/README.md](docs/README.md).
 
+## Tech Stack
+
+Daftar teknologi dan versinya ada di [docs/tech-stack.md](docs/tech-stack.md).
+
 ## Lisensi
 
 Proyek tugas kuliah. [lisensi asset dll nanti disni]
