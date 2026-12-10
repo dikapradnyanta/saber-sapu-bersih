@@ -17,8 +17,16 @@ feature/<nama-fitur>  --PR-->  staging  --PR-->  main
 
 - Judul PR: `[T##] ringkasan singkat`.
 - Isi PR mengikuti template di `.github/PULL_REQUEST_TEMPLATE.md`.
-- Perubahan tampilan wajib menyertakan tangkapan layar.
+- Perubahan tampilan wajib menyertakan tangkapan layar, dan kalau ada desainnya, tangkapan layar dari Google Stitch.
 - Tidak boleh ada kunci rahasia (`service_role`, `.env`) di dalam commit.
+
+## Aturan desain
+
+Sumber desain tunggal Saber adalah **Google Stitch**: https://stitch.google.com/projects/12279516380436188162
+
+- Setiap layar wajib mengikuti desain di Stitch. Warna, tipografi, radius, dan jarak memakai nilai di [design.md](../design.md).
+- Aset (ilustrasi, logo, ikon) dibuat sendiri, tidak disalin dari Stitch maupun UI kit referensi.
+- Pemetaan layar Stitch ke tugas ada di [desain-layar.md](desain-layar.md).
 
 ## Dokumentasi fitur
 
