@@ -1,5 +1,9 @@
 # Dokumentasi
 
+- [Tech stack](tech-stack.md) - daftar teknologi, versi, dan alasannya.
+- [Desain layar](desain-layar.md) - pemetaan layar Google Stitch ke tugas.
+- [Panduan gaya](../design.md) - warna, tipografi, radius, dan jarak.
+
 ## Alur kerja Git
 
 ```
@@ -10,8 +14,9 @@ feature/<nama-fitur>  --PR-->  staging  --PR-->  main
 - **Bug fix** memakai `fix/<masalah>`. Format lain (refactor, docs) memakai `docs/`, `refactor/` dengan nama yang jelas.
 - Semua perubahan masuk lewat **Pull Request**. Tidak ada push langsung ke `staging` atau `main`.
 - PR selalu **ke `staging` terlebih dahulu**. Setelah `staging` stabil dan teruji, buat PR **dari `staging` ke `main`**.
-- `main` hanya berisi rilis. Setelah rilis, `staging` disinkronkan ulang dari `main`.
-- PR wajib lolos CI (`flutter analyze` dan `flutter test`) sebelum bisa di-merge. `main` dan `staging` dilindungi agar tidak bisa di-push langsung.
+- Promo ke `main` di-merge dengan **merge commit** (bukan rebase atau squash). Alasannya: rebase menulis ulang commit jadi punya SHA baru, sehingga commit `staging` dan `main` bercabang dan PR berikutnya bentrok. Dengan merge commit, commit `staging` menjadi leluhur `main` dan PR berikutnya selalu bersih.
+- `main` hanya berisi rilis. Setelah rilis, `staging` tidak perlu disinkronkan ulang karena commit-nya sudah ada di `main`. Fitur baru tetap dibuat dari `staging` terbaru.
+- PR wajib lolos CI (`flutter analyze` dan `flutter test`) sebelum bisa di-merge. `main` dan `staging` dilindungi ruleset agar tidak bisa di-push langsung.
 
 ## Aturan Pull Request
 
