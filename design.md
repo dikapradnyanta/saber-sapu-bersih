@@ -1,5 +1,9 @@
 # Design Guide - Saber (Sapu Bersih Sampah Liar)
 
+Sumber desain tunggal Saber ada di **Google Stitch**: https://stitch.google.com/projects/12279516380436188162
+
+Semua layar wajib mengikuti desain di project Stitch itu. Panduan gaya tertulis di bawah dipakai untuk nilai yang bisa berbeda atau berubah (warna, tipografi, radius, jarak, status laporan). Kalau Stitch dan dokumen ini berbeda: warna dan tipografi memakai nilai di sini, layout mengikuti Stitch. Pemetaan layar Stitch ke tugas ada di [docs/desain-layar.md](docs/desain-layar.md).
+
 Panduan gaya visual aplikasi Saber, terinspirasi dari referensi UI kit bertema hijau/lingkungan yang dibagikan tim. Yang diambil hanya gaya dan pola layarnya. Ilustrasi, logo, dan nama dari referensi tidak dipakai; semua aset Saber dibuat sendiri.
 
 Nilai warna di bawah adalah perkiraan dari gambar referensi. Sesuaikan lewat color picker bila ingin persis.
