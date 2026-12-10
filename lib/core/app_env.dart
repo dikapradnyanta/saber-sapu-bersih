@@ -15,4 +15,18 @@ class AppEnv {
 
   static String get supabaseUrl => dotenv.env['SUPABASE_URL'] ?? '';
   static String get supabaseAnonKey => dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+
+  /// True kalau kredensial Supabase sudah terisi.
+  ///
+  /// Selama ini false, aplikasi memakai data in-memory dan tidak pernah
+  /// menyentuh database.
+  static bool get hasSupabase =>
+      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  /// Isi data contoh (mode demo) ditampilkan kalau tidak ada Supabase.
+  ///
+  /// Matikan dengan `--dart-define=DEMO_MODE=false` untuk melihat tampilan
+  /// layar dengan keadaan kosong.
+  static bool get demoMode =>
+      const bool.fromEnvironment('DEMO_MODE', defaultValue: true) && !hasSupabase;
 }
