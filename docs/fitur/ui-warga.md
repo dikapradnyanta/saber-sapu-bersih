@@ -13,6 +13,11 @@ detail laporan, form laporan, dan layar laporan terkirim.
 Semua layar membaca data dari `SaberRepository`, jadi begitu backend Supabase aktif
 layar yang sama langsung memakai data asli.
 
+Tampilan disamakan dengan Stitch sejauh asetnya tersedia: warna, tipografi, radius,
+jarak, dan susunan elemen mengikuti token Stitch. Foto dan ilustrasi Stitch tidak
+disalin; posisinya diisi placeholder. Daftar aset yang dibutuhkan ada di
+[aset-dibutuhkan.md](../aset-dibutuhkan.md).
+
 ## Alur / Perilaku Baru
 
 Layar yang dibuat:
@@ -61,6 +66,9 @@ dimasukkan ke database.
 
 ## Catatan
 
+- Font Plus Jakarta Sans dan Fira Code dibundel di `assets/fonts/` (lisensi SIL OFL).
+  Paket `google_fonts` sebelumnya dipakai dan membuat aplikasi macet (ANR) di emulator
+  tanpa internet, karena fontnya diunduh saat runtime.
 - Ilustrasi digambar sendiri dengan `CustomPaint` (sapu, tong sampah, alur status,
   bintang poin). Aset Stitch tidak disalin, sesuai aturan desain.
 - Warna dan tipografi memakai nilai `design.md`, yang cocok dengan design system Stitch.
@@ -70,6 +78,8 @@ dimasukkan ke database.
 - Foto yang diambil dari kamera belum diunggah ke server, jadi belum ada pratinjau.
   Pratinjau baru bisa ditambahkan setelah bucket Storage siap.
 - Peta memakai `flutter_map` dengan tile OpenStreetMap, jadi butuh koneksi internet.
+- Nomor tiket format `#SBR-0482` dibuat dari id laporan dengan helper
+  `nomorTiket()` di `lib/core/formatters.dart`.
 - Tab Peringkat dan Profil dibuat di branch ini untuk melengkapi navigasi bawah, walau
   di `docs/desain-layar.md` tabel itu masuk area Krysna. Kalau Krysna juga mengerjakan
   kedua layar, pembagiannya perlu dibicarakan.

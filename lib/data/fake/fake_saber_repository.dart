@@ -24,6 +24,9 @@ class FakeSaberRepository implements SaberRepository {
   final List<ReportStatusLog> _logs = [];
   int _counter = 0;
 
+  /// Nomor urut laporan, dipakai sebagai nomor tiket (#SBR-0482).
+  int _nomorLaporan = 482;
+
   String _id(String prefix) => '$prefix-${++_counter}';
 
   @override
@@ -51,6 +54,8 @@ class FakeSaberRepository implements SaberRepository {
     required double lat,
     required double lon,
     required String keterangan,
+    String? alamat,
+    String? jenisSampah,
     String? fotoUrl,
     String? aiLabel,
     double? aiSkor,
@@ -69,13 +74,15 @@ class FakeSaberRepository implements SaberRepository {
     }
 
     final Report laporan = Report(
-      id: _id('laporan'),
+      id: 'laporan-${_nomorLaporan++}',
       pelaporId: pelaporId,
       lat: lat,
       lon: lon,
       keterangan: keterangan,
       status: ReportStatus.dilaporkan,
       dibuatPada: now,
+      alamat: alamat,
+      jenisSampah: jenisSampah,
       fotoUrl: fotoUrl,
       aiLabel: aiLabel,
       aiSkor: aiSkor,
@@ -144,32 +151,50 @@ class FakeSaberRepository implements SaberRepository {
 
     _reports.addAll([
       Report(
-        id: _id('laporan'),
+        id: 'laporan-${_nomorLaporan++}',
         pelaporId: 'warga-1',
         lat: -8.6500,
         lon: 115.2200,
-        keterangan: 'Tumpukan kardus di dekat potenciales, menutupi trotoar.',
+        keterangan: 'Tumpukan kardus di dekat potensi listrik, menutupi trotoar.',
+        alamat: 'Jl. Tukad Yeh Aya',
+        jenisSampah: 'Rumah Tangga',
         status: ReportStatus.dilaporkan,
         dibuatPada: now.subtract(const Duration(hours: 3)),
       ),
       Report(
-        id: _id('laporan'),
+        id: 'laporan-${_nomorLaporan++}',
         pelaporId: 'warga-2',
         lat: -8.6530,
         lon: 115.2260,
         keterangan: 'Botol plastik berserakan di sepanjang saluran air.',
+        alamat: 'Jl. Pulau Kawe',
+        jenisSampah: 'Plastik & Kemasan',
         status: ReportStatus.diverifikasi,
         dibuatPada: now.subtract(const Duration(hours: 20)),
       ),
       Report(
-        id: _id('laporan'),
+        id: 'laporan-${_nomorLaporan++}',
         pelaporId: 'warga-1',
         lat: -8.6580,
         lon: 115.2130,
         keterangan: 'Sampah rumah tangga menumpuk di lahan kosong.',
+        alamat: 'Jl. Raya Sesetan',
+        jenisSampah: 'Rumah Tangga',
         status: ReportStatus.selesai,
         dibuatPada: now.subtract(const Duration(days: 4)),
         selesaiPada: now.subtract(const Duration(days: 3)),
+      ),
+      Report(
+        id: 'laporan-${_nomorLaporan++}',
+        pelaporId: 'warga-1',
+        lat: -8.6601,
+        lon: 115.2105,
+        keterangan: 'Puing bangunan bercampur dengan tavut.',
+        alamat: 'Jl. Teuku Umar Barat',
+        jenisSampah: 'Puing Bangunan',
+        status: ReportStatus.selesai,
+        dibuatPada: now.subtract(const Duration(days: 8)),
+        selesaiPada: now.subtract(const Duration(days: 7)),
       ),
     ]);
   }

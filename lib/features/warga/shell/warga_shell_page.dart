@@ -56,9 +56,15 @@ class _NavigasiBawah extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SaberSpacing.md,
+            SaberSpacing.sm,
+            SaberSpacing.md,
+            SaberSpacing.sm,
+          ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               _Tab(
                 label: 'Beranda',
@@ -72,26 +78,10 @@ class _NavigasiBawah extends StatelessWidget {
                 aktif: index == 1,
                 onTap: () => onUbah(1),
               ),
-              Expanded(
-                child: Center(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).pushNamed('/form-laporan'),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: SaberColors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: SaberColors.surface, width: 4),
-                      ),
-                      child: const Icon(Icons.add, color: SaberColors.onPrimary),
-                    ),
-                  ),
-                ),
-              ),
+              const _TombolLapor(),
               _Tab(
                 label: 'Peringkat',
-                ikon: Icons.leaderboard_outlined,
+                ikon: Icons.emoji_events_outlined,
                 aktif: index == 2,
                 onTap: () => onUbah(2),
               ),
@@ -109,6 +99,7 @@ class _NavigasiBawah extends StatelessWidget {
   }
 }
 
+/// Tab biasa: ikon di atas label.
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.label,
@@ -128,13 +119,65 @@ class _Tab extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: SaberSpacing.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(ikon, size: 24, color: warna),
+              const SizedBox(height: SaberSpacing.xs),
+              Text(
+                label,
+                style: SaberTypography.labelSm.copyWith(color: warna),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol tengah yang melayang: lingkaran hijau dengan ikon kamera.
+class _TombolLapor extends StatelessWidget {
+  const _TombolLapor();
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: () => Navigator.of(context).pushNamed('/form-laporan'),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(ikon, size: 22, color: warna),
+            Container(
+              width: 48,
+              height: 48,
+              margin: const EdgeInsets.only(bottom: SaberSpacing.xs),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: SaberColors.primaryDark,
+                shape: BoxShape.circle,
+                border: Border.all(color: SaberColors.surface, width: 4),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x4D2F7A2A),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.photo_camera_outlined,
+                size: 20,
+                color: SaberColors.onPrimary,
+              ),
+            ),
             Text(
-              label,
-              style: SaberTypography.labelSm.copyWith(color: warna),
+              'Lapor',
+              style: SaberTypography.labelSm.copyWith(
+                color: SaberColors.primaryDark,
+              ),
             ),
           ],
         ),

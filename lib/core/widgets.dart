@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -190,6 +190,35 @@ class _WavePainter extends CustomPainter {
       oldDelegate.amplitude != amplitude;
 }
 
+/// Placeholder foto laporan.
+///
+/// PLACEHOLDER: desain Stitch memakai foto unggahan. Aset foto belum ada,
+/// jadi kotak ini hanya menandai posisi foto sampai asetnya tersedia.
+class SaberPhotoPlaceholder extends StatelessWidget {
+  const SaberPhotoPlaceholder({super.key, this.size = 56, this.ikon});
+
+  final double size;
+  final IconData? ikon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: SaberColors.surface,
+        borderRadius: BorderRadius.circular(SaberRadius.sm),
+        border: Border.all(color: SaberColors.border),
+      ),
+      child: Icon(
+        ikon ?? Icons.photo_camera_outlined,
+        size: size * 0.36,
+        color: SaberColors.textSecondary,
+      ),
+    );
+  }
+}
+
 /// Warna status laporan di layar.
 class SaberStatusBadge extends StatelessWidget {
   const SaberStatusBadge({super.key, required this.label, required this.color});
@@ -279,6 +308,7 @@ class SaberPageHeader extends StatelessWidget {
     this.subjudul,
     this.leading,
     this.trailing,
+    this.mono = false,
   });
 
   final String judul;
@@ -286,42 +316,57 @@ class SaberPageHeader extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
 
+  /// Gunakan gaya monospace untuk subjudul, contoh nomor tiket.
+  final bool mono;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       color: SaberColors.primaryDark,
-      padding: const EdgeInsets.fromLTRB(
-        SaberSpacing.pageMargin,
-        SaberSpacing.lg,
-        SaberSpacing.pageMargin,
-        SaberSpacing.xl,
-      ),
-      child: Row(
+      child: Stack(
         children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: SaberSpacing.md),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const Positioned.fill(
+            child: SaberHeaderBackground(),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SaberSpacing.pageMargin,
+              SaberSpacing.xxl,
+              SaberSpacing.pageMargin,
+              SaberSpacing.xl,
+            ),
+            child: Row(
               children: [
-                Text(
-                  judul,
-                  style: SaberTypography.titleLg.copyWith(color: SaberColors.onPrimary),
-                ),
-                if (subjudul != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subjudul!,
-                    style: SaberTypography.labelSm.copyWith(color: SaberColors.onPrimary),
-                  ),
+                if (leading != null) ...[
+                  leading!,
+                  const SizedBox(width: SaberSpacing.md),
                 ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        judul,
+                        style: SaberTypography.titleLg.copyWith(color: SaberColors.onPrimary),
+                      ),
+                      if (subjudul != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subjudul!,
+                          style: (mono
+                                  ? SaberTypography.monoMd
+                                  : SaberTypography.labelSm)
+                              .copyWith(color: SaberColors.onPrimary),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (trailing != null) trailing!,
               ],
             ),
           ),
-          if (trailing != null) trailing!,
         ],
       ),
     );
@@ -347,6 +392,85 @@ class SaberHeaderIconButton extends StatelessWidget {
           width: 40,
           height: 40,
           child: Icon(ikon, size: 20, color: SaberColors.onPrimary),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tepi gelombang untuk header.
+///
+/// Lapisan ini diletakkan di atas header berwarna, sehingga tepi bawah
+/// header terlihat melengkung seperti desain Stitch.
+class SaberWaveEdge extends StatelessWidget {
+  const SaberWaveEdge({
+    super.key,
+    required this.color,
+    this.amplitude = 22,
+  });
+
+  final Color color;
+  final double amplitude;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: amplitude * 1.6,
+      child: CustomPaint(
+        painter: _WaveEdgePainter(color: color, amplitude: amplitude),
+      ),
+    );
+  }
+}
+
+class _WaveEdgePainter extends CustomPainter {
+  const _WaveEdgePainter({required this.color, required this.amplitude});
+
+  final Color color;
+  final double amplitude;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Path wave = Path()
+      ..moveTo(0, amplitude)
+      ..cubicTo(size.width * 0.3, 0, size.width * 0.7, amplitude * 2, size.width, amplitude);
+
+    final Path bawah = Path.from(wave)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(bawah, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_WaveEdgePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.amplitude != amplitude;
+}
+
+/// Latar header gelap.
+///
+/// PLACEHOLDER: desain Stitch memakai foto dedaunan. Aset foto belum dibuat,
+/// jadi header sekarang memakai gradasi hijau polos. Ganti dengan gambar
+/// dedaunan asli saat asetnya tersedia.
+class SaberHeaderBackground extends StatelessWidget {
+  const SaberHeaderBackground({super.key, this.scrim = 0.2});
+
+  /// Ketebalan lapisan gelap di atas dasar hijau.
+  final double scrim;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3A8A2F), Color(0xFF2F7A2A)],
+        ),
+      ),
+      child: SizedBox.expand(
+        child: ColoredBox(
+          color: SaberColors.primaryDark.withValues(alpha: scrim),
         ),
       ),
     );

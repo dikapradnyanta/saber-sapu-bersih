@@ -24,6 +24,8 @@ abstract interface class SaberRepository {
     required double lat,
     required double lon,
     required String keterangan,
+    String? alamat,
+    String? jenisSampah,
     String? fotoUrl,
     String? aiLabel,
     double? aiSkor,

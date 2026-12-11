@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/formatters.dart';
-import '../../../core/status_style.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
@@ -9,6 +7,7 @@ import '../../../data/repositories.dart';
 import '../../../data/repository_scope.dart';
 import '../../../domain/report_status.dart';
 import 'detail_laporan_page.dart';
+import '../widgets/report_row.dart';
 
 /// Filter status di daftar laporan.
 enum _Filter { semua, proses, selesai, ditolak }
@@ -54,7 +53,8 @@ class _RiwayatLaporanPageState extends State<RiwayatLaporanPage> {
             children: [
               SaberPageHeader(
                 judul: 'Riwayat Laporan',
-                subjudul: '${semua.length} laporan · +${poin * 10} poin terkumpul',
+                subjudul:
+                    '${semua.length} laporan · +${poin * 10} poin terkumpul',
                 trailing: SaberHeaderIconButton(
                   ikon: Icons.notifications_none,
                   onPressed: () {},
@@ -63,7 +63,7 @@ class _RiwayatLaporanPageState extends State<RiwayatLaporanPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   SaberSpacing.pageMargin,
-                  SaberSpacing.lg,
+                  SaberSpacing.xl,
                   SaberSpacing.pageMargin,
                   0,
                 ),
@@ -76,7 +76,8 @@ class _RiwayatLaporanPageState extends State<RiwayatLaporanPage> {
                 child: laporan.isEmpty
                     ? const SaberEmptyState(
                         judul: 'Belum ada laporan',
-                        deskripsi: 'Laporan yang kamu kirim akan muncul di sini beserta statusnya.',
+                        deskripsi:
+                            'Laporan yang kamu kirim akan muncul di sini beserta statusnya.',
                         ikon: Icons.assignment_outlined,
                       )
                     : ListView.separated(
@@ -87,9 +88,19 @@ class _RiwayatLaporanPageState extends State<RiwayatLaporanPage> {
                           SaberSpacing.xl,
                         ),
                         itemCount: laporan.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1, color: SaberColors.border),
-                        itemBuilder: (BuildContext context, int i) =>
-                            _BarisRiwayat(laporan: laporan[i]),
+                        separatorBuilder: (_, __) => const Divider(
+                          height: 1,
+                          color: SaberColors.border,
+                        ),
+                        itemBuilder: (BuildContext context, int i) => SaberReportRow(
+                          laporan: laporan[i],
+                          denganChevron: true,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => DetailLaporanPage(laporan: laporan[i]),
+                            ),
+                          ),
+                        ),
                       ),
               ),
             ],
@@ -109,7 +120,7 @@ class _FilterTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<_TabItem> tab = const [
+    const List<_TabItem> tab = [
       _TabItem(_Filter.semua, 'Semua'),
       _TabItem(_Filter.proses, 'Proses'),
       _TabItem(_Filter.selesai, 'Selesai'),
@@ -117,7 +128,7 @@ class _FilterTabs extends StatelessWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(SaberSpacing.xs),
       decoration: BoxDecoration(
         color: SaberColors.surfaceContainer,
         borderRadius: BorderRadius.circular(999),
@@ -158,69 +169,4 @@ class _TabItem {
 
   final _Filter filter;
   final String label;
-}
-
-/// Baris laporan di riwayat.
-class _BarisRiwayat extends StatelessWidget {
-  const _BarisRiwayat({required this.laporan});
-
-  final Report laporan;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => DetailLaporanPage(laporan: laporan),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SaberSpacing.md),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    laporan.keterangan.isEmpty ? 'Laporan sampah' : laporan.keterangan,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: SaberTypography.titleMd.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: SaberColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    formatTanggalJam(laporan.dibuatPada),
-                    style: SaberTypography.labelSm.copyWith(color: SaberColors.textVariant),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    statusHint(laporan.status),
-                    style: SaberTypography.labelSm.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: statusColor(laporan.status),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: SaberSpacing.md),
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: SaberColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(SaberRadius.sm),
-                border: Border.all(color: SaberColors.primaryTint),
-              ),
-              child: const Icon(Icons.chevron_right, size: 20, color: SaberColors.primaryDark),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Warna dan jarak Saber, sesuai `design.md` dan design system Google Stitch.
 class SaberColors {
@@ -30,7 +29,8 @@ class SaberColors {
 /// Skala tipografi Saber (Plus Jakarta Sans).
 class SaberTypography {
   static TextStyle _style(double size, double height, FontWeight weight, double spacing) =>
-      GoogleFonts.plusJakartaSans(
+      TextStyle(
+        fontFamily: 'PlusJakartaSans',
         fontSize: size,
         height: height / size,
         fontWeight: weight,
@@ -44,6 +44,15 @@ class SaberTypography {
   static TextStyle get bodyMd => _style(14, 21, FontWeight.w400, 0);
   static TextStyle get labelLg => _style(15, 20, FontWeight.w600, 0.1);
   static TextStyle get labelSm => _style(12, 16, FontWeight.w400, 0.1);
+
+  /// Gaya monospace untuk nomor tiket dan koordinat.
+  static TextStyle get monoMd => TextStyle(
+    fontFamily: 'FiraCode',
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.5,
+  );
 }
 
 /// Sudut membulat Saber.
@@ -74,7 +83,9 @@ ThemeData buildSaberTheme() {
       secondary: SaberColors.accent,
       surface: SaberColors.surface,
     ),
-    textTheme: GoogleFonts.plusJakartaSansTextTheme().apply(
+    textTheme: const TextTheme(
+      bodyMedium: TextStyle(fontFamily: 'PlusJakartaSans'),
+    ).apply(
       bodyColor: SaberColors.textPrimary,
       displayColor: SaberColors.textPrimary,
     ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
@@ -30,7 +30,6 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
   XFile? _foto;
   LatLng _titik = _titikAwal;
   String _jenis = 'Rumah Tangga';
-  bool _mengambilLokasi = false;
   bool _mengirim = false;
 
   static const List<String> _jenisSampah = [
@@ -49,29 +48,6 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
   Future<void> _ambilFoto() async {
     final XFile? foto = await _picker.pickImage(source: ImageSource.camera);
     if (foto != null && mounted) setState(() => _foto = foto);
-  }
-
-  Future<void> _ambilLokasi() async {
-    setState(() => _mengambilLokasi = true);
-    try {
-      LocationPermission izin = await Geolocator.checkPermission();
-      if (izin == LocationPermission.denied) {
-        izin = await Geolocator.requestPermission();
-      }
-      if (izin == LocationPermission.denied ||
-          izin == LocationPermission.deniedForever) {
-        _pesan('Izin lokasi ditolak. Pilih titik lokasi secara manual di peta.');
-        return;
-      }
-
-      final Position posisi = await Geolocator.getCurrentPosition();
-      if (!mounted) return;
-      setState(() => _titik = LatLng(posisi.latitude, posisi.longitude));
-    } catch (_) {
-      if (mounted) _pesan('Gagal mengambil lokasi. Pilih titik lokasi secara manual di peta.');
-    } finally {
-      if (mounted) setState(() => _mengambilLokasi = false);
-    }
   }
 
   Future<void> _pilihDiPeta() async {
@@ -95,17 +71,21 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
 
     final SaberRepository repo = SaberScope.of(context);
     try {
-      await repo.kirimLaporan(
+      final Report laporan = await repo.kirimLaporan(
         pelaporId: 'warga-1',
         lat: _titik.latitude,
         lon: _titik.longitude,
         keterangan: _keterangan.text.trim().isEmpty
             ? '$_jenis di ${_titik.latitude.toStringAsFixed(4)}, ${_titik.longitude.toStringAsFixed(4)}'
             : _keterangan.text.trim(),
+        alamat: 'Jl. Tukad Yeh Aya No. 42',
+        jenisSampah: _jenis,
       );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const LaporanTerkirimPage()),
+        MaterialPageRoute<void>(
+          builder: (_) => LaporanTerkirimPage(nomorTiket: nomorTiket(laporan.id)),
+        ),
       );
     } on DuplicateReportException catch (e) {
       _pesan(
@@ -162,21 +142,20 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                     _JudulBagian(
                       judul: 'Foto Tumpukan Sampah',
                       aksi: 'Wajib',
-                      aksiWarna: SaberColors.secondary,
                     ),
-                    const SizedBox(height: SaberSpacing.md),
+                    const SizedBox(height: SaberSpacing.sm),
                     _KotakFoto(foto: _foto, onAmbil: _ambilFoto),
                     const SizedBox(height: SaberSpacing.xl),
                     _JudulBagian(
                       judul: 'Titik Lokasi GPS',
                       aksi: 'Pilih di peta',
+                      aksiWarna: SaberColors.primaryDark,
                       onAksi: _pilihDiPeta,
                     ),
-                    const SizedBox(height: SaberSpacing.md),
+                    const SizedBox(height: SaberSpacing.sm),
                     _KartuLokasi(
                       titik: _titik,
                       duplicate: dekat,
-                      onAmbil: _mengambilLokasi ? null : _ambilLokasi,
                     ),
                     const SizedBox(height: SaberSpacing.xl),
                     Text(
@@ -186,14 +165,14 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                         color: SaberColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: SaberSpacing.md),
+                    const SizedBox(height: SaberSpacing.sm),
                     GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: SaberSpacing.md,
-                      crossAxisSpacing: SaberSpacing.md,
-                      childAspectRatio: 2.2,
+                      mainAxisSpacing: SaberSpacing.sm,
+                      crossAxisSpacing: SaberSpacing.sm,
+                      childAspectRatio: 2.6,
                       children: _jenisSampah
                           .map(
                             (String j) => _ChipJenis(
@@ -212,7 +191,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                         color: SaberColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: SaberSpacing.md),
+                    const SizedBox(height: SaberSpacing.sm),
                     TextField(
                       controller: _keterangan,
                       maxLines: 4,
@@ -225,14 +204,21 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                         fillColor: SaberColors.surfaceContainer,
                       ),
                     ),
-                    const SizedBox(height: SaberSpacing.xl),
-                    SaberPrimaryButton(
-                      label: 'Kirim Laporan',
-                      onPressed: _mengirim ? null : _kirim,
-                    ),
                   ],
                 );
               },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SaberSpacing.pageMargin,
+              SaberSpacing.sm,
+              SaberSpacing.pageMargin,
+              SaberSpacing.lg,
+            ),
+            child: SaberPrimaryButton(
+              label: 'Kirim Laporan',
+              onPressed: _mengirim ? null : _kirim,
             ),
           ),
         ],
@@ -246,7 +232,7 @@ class _JudulBagian extends StatelessWidget {
   const _JudulBagian({
     required this.judul,
     this.aksi,
-    this.aksiWarna = SaberColors.primaryDark,
+    this.aksiWarna = SaberColors.textVariant,
     this.onAksi,
   });
 
@@ -283,7 +269,7 @@ class _JudulBagian extends StatelessWidget {
   }
 }
 
-/// Kotak ambil foto.
+/// Kotak ambil foto. Susunan horizontal seperti desain Stitch.
 class _KotakFoto extends StatelessWidget {
   const _KotakFoto({required this.foto, required this.onAmbil});
 
@@ -296,44 +282,40 @@ class _KotakFoto extends StatelessWidget {
       onTap: onAmbil,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: SaberSpacing.xl),
+        padding: const EdgeInsets.all(SaberSpacing.lg),
         decoration: BoxDecoration(
-          color: SaberColors.surfaceContainer,
+          color: SaberColors.surface,
           borderRadius: BorderRadius.circular(SaberRadius.lg),
-          border: Border.all(color: SaberColors.primaryTint),
+          border: Border.all(color: SaberColors.border),
+          boxShadow: const [
+            BoxShadow(color: Color(0x0D1F2937), blurRadius: 14, offset: Offset(0, 4)),
+          ],
         ),
-        child: Column(
+        child: Row(
           children: [
-            if (foto != null && foto!.path.startsWith('http'))
-              ClipRRect(
-                borderRadius: BorderRadius.circular(SaberRadius.sm),
-                child: Image.network(
-                  foto!.path,
-                  height: 140,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.photo_camera,
-                    size: 22,
-                    color: SaberColors.primaryDark,
+            SaberPhotoPlaceholder(size: 56),
+            const SizedBox(width: SaberSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    foto == null ? 'Ambil atau pilih foto' : 'Ganti foto',
+                    style: SaberTypography.titleMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: SaberColors.textPrimary,
+                    ),
                   ),
-                ),
-              )
-            else
-              // shortcut: foto di perangkat belum diunggah ke server, jadi belum ada pratinjau.
-              const Icon(Icons.photo_camera, size: 22, color: SaberColors.primaryDark),
-            const SizedBox(height: SaberSpacing.sm),
-            Text(
-              foto == null ? 'Ambil atau pilih foto' : 'Ganti foto',
-              style: SaberTypography.titleMd.copyWith(
-                fontWeight: FontWeight.w600,
-                color: SaberColors.primaryDark,
+                  Text(
+                    'Pastikan tumpukan terlihat jelas',
+                    style: SaberTypography.labelSm.copyWith(
+                      color: SaberColors.textVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              'Pastikan tumpukan terlihat jelas',
-              style: SaberTypography.labelSm.copyWith(color: SaberColors.textVariant),
-            ),
+            const Icon(Icons.photo_camera, size: 20, color: SaberColors.primaryDark),
           ],
         ),
       ),
@@ -346,12 +328,10 @@ class _KartuLokasi extends StatelessWidget {
   const _KartuLokasi({
     required this.titik,
     required this.duplicate,
-    required this.onAmbil,
   });
 
   final LatLng titik;
   final bool duplicate;
-  final VoidCallback? onAmbil;
 
   @override
   Widget build(BuildContext context) {
@@ -364,6 +344,8 @@ class _KartuLokasi extends StatelessWidget {
       ),
       child: Row(
         children: [
+          const Icon(Icons.location_on, size: 22, color: SaberColors.primaryDark),
+          const SizedBox(width: SaberSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,12 +357,10 @@ class _KartuLokasi extends StatelessWidget {
                     color: SaberColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
                 Text(
                   '${titik.latitude.toStringAsFixed(4)}, ${titik.longitude.toStringAsFixed(4)}',
                   style: SaberTypography.bodyMd.copyWith(color: SaberColors.primaryDark),
                 ),
-                const SizedBox(height: 2),
                 Text(
                   duplicate
                       ? 'Ada laporan serupa dalam radius 50m'
@@ -392,11 +372,6 @@ class _KartuLokasi extends StatelessWidget {
               ],
             ),
           ),
-          if (onAmbil != null)
-            IconButton(
-              onPressed: onAmbil,
-              icon: const Icon(Icons.my_location, color: SaberColors.primaryDark),
-            ),
         ],
       ),
     );
@@ -416,20 +391,22 @@ class _ChipJenis extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        height: 44,
         alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: SaberSpacing.md),
         decoration: BoxDecoration(
-          color: aktif ? SaberColors.primaryTint : SaberColors.surface,
-          borderRadius: BorderRadius.circular(SaberRadius.lg),
+          color: aktif ? SaberColors.primaryDark : SaberColors.surface,
+          borderRadius: BorderRadius.circular(SaberRadius.sm),
           border: Border.all(
-            color: aktif ? SaberColors.primary : SaberColors.border,
-            width: aktif ? 1.5 : 1,
+            color: aktif ? SaberColors.primaryDark : SaberColors.border,
           ),
         ),
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: SaberTypography.labelLg.copyWith(
-            color: aktif ? SaberColors.primaryDark : SaberColors.textVariant,
+          style: SaberTypography.labelSm.copyWith(
+            fontWeight: FontWeight.w600,
+            color: aktif ? SaberColors.onPrimary : SaberColors.textPrimary,
           ),
         ),
       ),

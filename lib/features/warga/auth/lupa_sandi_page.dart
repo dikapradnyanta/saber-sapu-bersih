@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -49,34 +49,44 @@ class _LupaSandiPageState extends State<LupaSandiPage> {
             Container(
               width: double.infinity,
               color: SaberColors.primaryDark,
-              padding: const EdgeInsets.fromLTRB(
-                SaberSpacing.md,
-                SaberSpacing.md,
-                SaberSpacing.pageMargin,
-                SaberSpacing.xxl,
-              ),
-              child: Row(
+              child: Stack(
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    style: IconButton.styleFrom(
-                      backgroundColor: SaberColors.surface.withValues(alpha: 0.15),
-                      foregroundColor: SaberColors.onPrimary,
-                    ),
-                    icon: const Icon(Icons.chevron_left, size: 20),
+                  const Positioned.fill(
+                    child: SaberHeaderBackground(),
                   ),
-                  const SizedBox(width: SaberSpacing.md),
-                  Text(
-                    'Atur Ulang Sandi',
-                    style: SaberTypography.headlineLg.copyWith(color: SaberColors.onPrimary),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: SaberWaveEdge(color: SaberColors.surface, amplitude: 18),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SaberSpacing.md,
+                      SaberSpacing.md,
+                      SaberSpacing.pageMargin,
+                      SaberSpacing.xxl,
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          style: IconButton.styleFrom(
+                            backgroundColor: SaberColors.surface.withValues(alpha: 0.15),
+                            foregroundColor: SaberColors.onPrimary,
+                          ),
+                          icon: const Icon(Icons.chevron_left, size: 20),
+                        ),
+                        const SizedBox(width: SaberSpacing.md),
+                        Text(
+                          'Atur Ulang Sandi',
+                          style: SaberTypography.headlineLg.copyWith(color: SaberColors.onPrimary),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-            const SaberWaveDivider(
-              topColor: SaberColors.primaryDark,
-              bottomColor: SaberColors.surface,
-              amplitude: 18,
             ),
             Expanded(
               child: Padding(

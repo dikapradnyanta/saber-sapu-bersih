@@ -11,6 +11,12 @@ String formatWaktuRelatif(DateTime waktu, {DateTime? sekarang}) {
   return '${waktu.day}/${waktu.month}/${waktu.year}';
 }
 
+/// Nomor tiket laporan, contoh "#SBR-0482".
+String nomorTiket(String id) {
+  final String angka = id.replaceAll(RegExp(r'[^0-9]'), '');
+  return '#SBR-${angka.padLeft(4, '0')}';
+}
+
 /// Format tanggal dan jam singkat, contoh "10 Des, 09:14".
 String formatTanggalJam(DateTime waktu) {
   const List<String> bulan = [

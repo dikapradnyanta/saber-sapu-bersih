@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -72,6 +72,7 @@ class _AuthPageState extends State<AuthPage> {
     return Scaffold(
       backgroundColor: SaberColors.surface,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -79,22 +80,28 @@ class _AuthPageState extends State<AuthPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   SaberSpacing.pageMargin,
-                  SaberSpacing.xl,
+                  SaberSpacing.lg,
                   SaberSpacing.pageMargin,
-                  SaberSpacing.xl,
+                  SaberSpacing.xxl,
                 ),
                 child: Column(
                   children: [
                     Text(
                       _daftar ? 'Daftar' : 'Selamat datang kembali',
-                      style: SaberTypography.headlineLg.copyWith(color: SaberColors.primaryDark),
+                      textAlign: TextAlign.center,
+                      style: SaberTypography.headlineLg.copyWith(
+                        color: SaberColors.primaryDark,
+                      ),
                     ),
-                    const SizedBox(height: SaberSpacing.sm),
+                    const SizedBox(height: SaberSpacing.xs),
                     Text(
                       _daftar
                           ? 'Buat akun Saber baru untuk melapor'
                           : 'Masuk ke akun Saber kamu',
-                      style: SaberTypography.bodyMd.copyWith(color: SaberColors.textVariant),
+                      textAlign: TextAlign.center,
+                      style: SaberTypography.bodyMd.copyWith(
+                        color: SaberColors.textVariant,
+                      ),
                     ),
                     const SizedBox(height: SaberSpacing.xl),
                     _SwitcherAuth(
@@ -105,7 +112,6 @@ class _AuthPageState extends State<AuthPage> {
                     if (_daftar) ...[
                       _FieldAuth(
                         ikon: Icons.person,
-                        label: 'Nama lengkap',
                         hint: 'Nama lengkap',
                         controller: _nama,
                       ),
@@ -113,32 +119,32 @@ class _AuthPageState extends State<AuthPage> {
                     ],
                     _FieldAuth(
                       ikon: Icons.mail,
-                      label: 'Email',
-                      hint: 'Masukkan email',
+                      hint: 'made.putra@gmail.com',
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: SaberSpacing.md),
                     _FieldAuth(
                       ikon: Icons.lock,
-                      label: 'Kata sandi',
                       hint: 'Kata sandi',
                       controller: _sandi,
                       obscure: !_sandiTerlihat,
-                      onToggleLihat: () => setState(() => _sandiTerlihat = !_sandiTerlihat),
+                      onToggleLihat: () =>
+                          setState(() => _sandiTerlihat = !_sandiTerlihat),
                     ),
                     if (_daftar) ...[
                       const SizedBox(height: SaberSpacing.md),
                       _FieldAuth(
                         ikon: Icons.lock,
-                        label: 'Konfirmasi kata sandi',
                         hint: 'Konfirmasi kata sandi',
                         controller: _konfirmasi,
                         obscure: !_konfirmasiTerlihat,
-                        onToggleLihat: () =>
-                            setState(() => _konfirmasiTerlihat = !_konfirmasiTerlihat),
+                        onToggleLihat: () => setState(
+                          () => _konfirmasiTerlihat = !_konfirmasiTerlihat,
+                        ),
                       ),
-                    ] else
+                    ] else ...[
+                      const SizedBox(height: SaberSpacing.sm),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
@@ -148,11 +154,12 @@ class _AuthPageState extends State<AuthPage> {
                             'Lupa kata sandi?',
                             style: SaberTypography.labelSm.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: SaberColors.primaryDark,
+                              color: SaberColors.textVariant,
                             ),
                           ),
                         ),
                       ),
+                    ],
                     const SizedBox(height: SaberSpacing.lg),
                     SaberPrimaryButton(
                       label: _daftar ? 'Daftar' : 'Masuk',
@@ -205,36 +212,60 @@ class _AuthPageState extends State<AuthPage> {
   }
 }
 
-/// Kepala halaman auth: logo Saber di atas latar hijau tua bergelombang.
+/// Kepala halaman auth: emblem Saber di atas latar hijau tua bergelombang.
 class _HeaderAuth extends StatelessWidget {
   const _HeaderAuth();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          color: SaberColors.primaryDark,
-          padding: const EdgeInsets.symmetric(vertical: SaberSpacing.xxl),
-          child: Center(
+    return Container(
+      width: double.infinity,
+      height: 200,
+      color: SaberColors.primaryDark,
+      child: Stack(
+        children: [
+          const Positioned.fill(child: SaberHeaderBackground()),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SaberWaveEdge(color: SaberColors.surface, amplitude: 22),
+          ),
+          Center(
             child: Container(
-              width: 72,
-              height: 72,
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
               decoration: const BoxDecoration(
                 color: SaberColors.surface,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.eco, size: 36, color: SaberColors.primary),
+              child: const Icon(Icons.eco, size: 32, color: SaberColors.primary),
             ),
           ),
-        ),
-        const SaberWaveDivider(
-          topColor: SaberColors.primaryDark,
-          bottomColor: SaberColors.surface,
-          amplitude: 20,
-        ),
-      ],
+          Positioned(
+            top: SaberSpacing.xl,
+            left: SaberSpacing.pageMargin,
+            child: Material(
+              color: SaberColors.surface.withValues(alpha: 0.9),
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.of(context).maybePop(),
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: 20,
+                    color: SaberColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -306,11 +337,10 @@ class _TombolSwitch extends StatelessWidget {
   }
 }
 
-/// Field isian dengan ikon di kiri.
+/// Field isian dengan ikon di kiri, tinggi 48, radius kecil.
 class _FieldAuth extends StatelessWidget {
   const _FieldAuth({
     required this.ikon,
-    required this.label,
     required this.hint,
     required this.controller,
     this.obscure = false,
@@ -319,7 +349,6 @@ class _FieldAuth extends StatelessWidget {
   });
 
   final IconData ikon;
-  final String label;
   final String hint;
   final TextEditingController controller;
   final bool obscure;
@@ -328,39 +357,44 @@ class _FieldAuth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: SaberTypography.labelLg.copyWith(color: SaberColors.textPrimary),
-        ),
-        const SizedBox(height: SaberSpacing.sm),
-        TextField(
-          controller: controller,
-          obscureText: obscure,
-          keyboardType: keyboardType,
-          style: SaberTypography.bodyMd.copyWith(color: SaberColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: SaberTypography.bodyMd.copyWith(color: SaberColors.textSecondary),
-            filled: true,
-            fillColor: SaberColors.surfaceContainer,
-            prefixIcon: Icon(ikon, size: 20, color: SaberColors.primaryDark),
-            suffixIcon: onToggleLihat == null
-                ? null
-                : IconButton(
-                    onPressed: onToggleLihat,
-                    icon: Icon(
-                      obscure ? Icons.visibility_off : Icons.visibility,
-                      size: 20,
-                      color: SaberColors.textVariant,
-                    ),
+    return SizedBox(
+      height: 48,
+      child: TextField(
+        controller: controller,
+        obscureText: obscure,
+        keyboardType: keyboardType,
+        style: SaberTypography.bodyMd.copyWith(color: SaberColors.textPrimary),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: SaberTypography.bodyMd.copyWith(color: SaberColors.textVariant),
+          filled: true,
+          fillColor: SaberColors.surfaceContainer,
+          prefixIcon: Icon(ikon, size: 20, color: SaberColors.primaryDark),
+          suffixIcon: onToggleLihat == null
+              ? null
+              : IconButton(
+                  onPressed: onToggleLihat,
+                  icon: Icon(
+                    obscure ? Icons.visibility_off : Icons.visibility,
+                    size: 20,
+                    color: SaberColors.textVariant,
                   ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SaberRadius.sm),
+            borderSide: const BorderSide(color: SaberColors.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SaberRadius.sm),
+            borderSide: const BorderSide(color: SaberColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SaberRadius.sm),
+            borderSide: const BorderSide(color: SaberColors.primary, width: 1.5),
           ),
         ),
-      ],
+      ),
     );
   }
 }

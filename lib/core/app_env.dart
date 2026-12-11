@@ -32,8 +32,12 @@ class AppEnv {
   ///
   /// Selama ini false, aplikasi memakai data in-memory dan tidak pernah
   /// menyentuh database.
-  static bool get hasSupabase =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+  static bool get hasSupabase {
+    final String url = supabaseUrl;
+    final String key = supabaseAnonKey;
+    // Nilai placeholder dari .env.example belum dianggap kredensial asli.
+    return url.isNotEmpty && key.isNotEmpty && !url.contains('<') && !key.contains('<');
+  }
 
   /// Isi data contoh (mode demo) ditampilkan kalau tidak ada Supabase.
   ///

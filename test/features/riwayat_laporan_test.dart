@@ -28,6 +28,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Belum ada laporan'), findsNothing);
-    expect(find.textContaining('Tumpukan kardus'), findsWidgets);
+    expect(find.text('Jl. Tukad Yeh Aya'), findsWidgets);
   });
 }

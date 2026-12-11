@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/widgets.dart';
 
 /// Layar pembuka Saber: logo, nama, dan tagline di atas latar hijau tua.
 class SplashPage extends StatefulWidget {
@@ -33,33 +34,30 @@ class _SplashPageState extends State<SplashPage> {
       backgroundColor: SaberColors.primaryDark,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _HillsPainter()),
+          const Positioned.fill(
+            child: SaberHeaderBackground(),
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SaberSpacing.pageMargin),
+              padding: const EdgeInsets.symmetric(
+                horizontal: SaberSpacing.pageMargin,
+                vertical: SaberSpacing.xxl,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    decoration: const BoxDecoration(
-                      color: SaberColors.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.eco, size: 48, color: SaberColors.primary),
-                  ),
-                  const SizedBox(height: SaberSpacing.xl),
                   Text(
                     'Saber',
-                    style: SaberTypography.displayLg.copyWith(color: SaberColors.onPrimary),
+                    style: SaberTypography.displayLg.copyWith(
+                      color: SaberColors.onPrimary,
+                    ),
                   ),
-                  const SizedBox(height: SaberSpacing.sm),
+                  const SizedBox(height: SaberSpacing.xs),
                   Text(
                     'Sapu Bersih Sampah Liar',
-                    style: SaberTypography.bodyMd.copyWith(color: SaberColors.onPrimary),
+                    style: SaberTypography.bodyMd.copyWith(
+                      color: SaberColors.onPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -71,30 +69,3 @@ class _SplashPageState extends State<SplashPage> {
   }
 }
 
-/// Bukit siluet di bagian bawah splash.
-class _HillsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()..color = SaberColors.primary.withValues(alpha: 0.35);
-
-    final Path kiri = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.78)
-      ..quadraticBezierTo(size.width * 0.22, size.height * 0.66, size.width * 0.45, size.height * 0.8)
-      ..lineTo(size.width * 0.45, size.height)
-      ..close();
-    canvas.drawPath(kiri, paint);
-
-    final Paint kanan = Paint()..color = SaberColors.surface.withValues(alpha: 0.12);
-    final Path kananPath = Path()
-      ..moveTo(size.width * 0.4, size.height)
-      ..lineTo(size.width * 0.4, size.height * 0.86)
-      ..quadraticBezierTo(size.width * 0.72, size.height * 0.74, size.width, size.height * 0.86)
-      ..lineTo(size.width, size.height)
-      ..close();
-    canvas.drawPath(kananPath, kanan);
-  }
-
-  @override
-  bool shouldRepaint(_HillsPainter oldDelegate) => false;
-}

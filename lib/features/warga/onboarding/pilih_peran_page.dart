@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -13,11 +13,10 @@ class PilihPeranPage extends StatefulWidget {
 }
 
 class _PilihPeranPageState extends State<PilihPeranPage> {
-  UserRole? _dipilih;
+  /// Desain Stitch sudah menandai peran warga sebagai pilihan awal.
+  UserRole _dipilih = UserRole.warga;
 
   void _lanjutkan() {
-    final UserRole? peran = _dipilih;
-    if (peran == null) return;
     Navigator.of(context).pushReplacementNamed('/login');
   }
 
@@ -31,28 +30,43 @@ class _PilihPeranPageState extends State<PilihPeranPage> {
             Container(
               width: double.infinity,
               color: SaberColors.primaryDark,
-              padding: const EdgeInsets.fromLTRB(
-                SaberSpacing.pageMargin,
-                SaberSpacing.xxl,
-                SaberSpacing.pageMargin,
-                SaberSpacing.xxl,
-              ),
-              child: Column(
+              child: Stack(
                 children: [
-                  const Icon(Icons.eco, size: 28, color: SaberColors.onPrimary),
-                  const SizedBox(height: SaberSpacing.md),
-                  Text(
-                    'Pilih peranmu di Saber',
-                    textAlign: TextAlign.center,
-                    style: SaberTypography.headlineLg.copyWith(color: SaberColors.onPrimary),
+                  const Positioned.fill(
+                    child: SaberHeaderBackground(),
                   ),
-                  const SizedBox(height: SaberSpacing.sm),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    child: Text(
-                      'Tentukan peranmu untuk mulai melapor atau menindaklanjuti sampah liar.',
-                      textAlign: TextAlign.center,
-                      style: SaberTypography.bodyMd.copyWith(color: SaberColors.onPrimary),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: SaberWaveEdge(color: SaberColors.surface),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SaberSpacing.pageMargin,
+                      SaberSpacing.xxl,
+                      SaberSpacing.pageMargin,
+                      SaberSpacing.xxl,
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.eco, size: 28, color: SaberColors.onPrimary),
+                        const SizedBox(height: SaberSpacing.md),
+                        Text(
+                          'Pilih peranmu di Saber',
+                          textAlign: TextAlign.center,
+                          style: SaberTypography.headlineLg.copyWith(color: SaberColors.onPrimary),
+                        ),
+                        const SizedBox(height: SaberSpacing.sm),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: Text(
+                            'Tentukan peranmu untuk mulai melapor atau menindaklanjuti sampah liar.',
+                            textAlign: TextAlign.center,
+                            style: SaberTypography.bodyMd.copyWith(color: SaberColors.onPrimary),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -92,8 +106,8 @@ class _PilihPeranPageState extends State<PilihPeranPage> {
               child: Column(
                 children: [
                   SaberPrimaryButton(
-                    label: 'Lanjutkan sebagai ${_dipilih == UserRole.petugas ? 'Petugas' : 'Warga'}',
-                    onPressed: _dipilih == null ? null : _lanjutkan,
+                    label: 'Lanjutkan sebagai Warga',
+                    onPressed: _lanjutkan,
                   ),
                   const SizedBox(height: SaberSpacing.md),
                   Text(
