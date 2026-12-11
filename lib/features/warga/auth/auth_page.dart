@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -246,7 +247,11 @@ class _HeaderAuth extends StatelessWidget {
                 color: SaberColors.surface,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.eco, size: 32, color: SaberColors.primary),
+              child: SvgPicture.asset(
+                'assets/img/saber_logo.svg',
+                width: 40,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           Positioned(

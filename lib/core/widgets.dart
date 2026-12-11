@@ -70,7 +70,7 @@ class SaberRoundArrowButton extends StatelessWidget {
   }
 }
 
-/// Logo Saber di pojok kiri atas: ikon daun + nama aplikasi.
+/// Logo Saber di pojok kiri atas: ikon truk + nama aplikasi.
 class SaberBrandMark extends StatelessWidget {
   const SaberBrandMark({super.key, this.color = SaberColors.primaryDark, this.size = 24});
 
@@ -79,10 +79,15 @@ class SaberBrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Latar gelap memakai versi putih; latar terang memakai versi berwarna.
+    final String asset = color == SaberColors.onPrimary
+        ? 'assets/img/saber_logo_white.svg'
+        : 'assets/img/saber_logo.svg';
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.eco, size: size, color: color),
+        SvgPicture.asset(asset, height: size, fit: BoxFit.contain),
         const SizedBox(width: SaberSpacing.sm),
         Text('Saber', style: SaberTypography.titleMd.copyWith(fontWeight: FontWeight.w600, color: color)),
       ],

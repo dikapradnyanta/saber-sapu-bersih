@@ -79,6 +79,12 @@ class _SplashPageState extends State<SplashPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    SvgPicture.asset(
+                      'assets/img/saber_logo_white.svg',
+                      width: 200,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(height: SaberSpacing.lg),
                     Text(
                       'Saber',
                       style: SaberTypography.displayLg.copyWith(

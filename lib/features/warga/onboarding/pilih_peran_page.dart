@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -59,7 +60,11 @@ class _PilihPeranPageState extends State<PilihPeranPage> {
                     ),
                     child: Column(
                       children: [
-                        const Icon(Icons.eco, size: 28, color: SaberColors.onPrimary),
+                        SvgPicture.asset(
+                          'assets/img/saber_logo_white.svg',
+                          height: 28,
+                          fit: BoxFit.contain,
+                        ),
                         const SizedBox(height: SaberSpacing.md),
                         Text(
                           'Pilih peranmu di Saber',
