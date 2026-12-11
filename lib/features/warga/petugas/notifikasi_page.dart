@@ -4,67 +4,158 @@ import '../../../core/formatters.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
-import '../../../data/repositories.dart';
 import '../../../data/repository_scope.dart';
 
 /// Daftar notifikasi dalam aplikasi (T32).
 ///
-/// Isinya berasal dari perubahan status laporan milik pengguna dan status
-/// pengajuan sebagai petugas.
-class NotifikasiPage extends StatelessWidget {
+/// Isinya perubahan status laporan milik pengguna, poin, dan status pengajuan
+/// sebagai petugas.
+class NotifikasiPage extends StatefulWidget {
   const NotifikasiPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final SaberRepository repo = SaberScope.of(context);
+  State<NotifikasiPage> createState() => _NotifikasiPageState();
+}
 
+class _NotifikasiPageState extends State<NotifikasiPage> {
+  late Future<List<Notifikasi>> _daftar = _muat();
+
+  Future<List<Notifikasi>> _muat() =>
+      SaberScope.of(context).daftarNotifikasi('warga-1');
+
+  Future<void> _tandaiDibaca() async {
+    await SaberScope.of(context).tandaiNotifikasiDibaca('warga-1');
+    if (!mounted) return;
+    setState(() => _daftar = _muat());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: SaberColors.surface,
-      body: Column(
-        children: [
-          SaberPageHeader(
-            judul: 'Notifikasi',
-            subjudul: 'Pemberitahuan laporan dan pengajuan',
-            leading: SaberHeaderIconButton(
-              ikon: Icons.chevron_left,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<Notifikasi>>(
-              future: repo.daftarNotifikasi('warga-1'),
-              builder: (
-                BuildContext context,
-                AsyncSnapshot<List<Notifikasi>> snapshot,
-              ) {
-                final List<Notifikasi> daftar =
-                    snapshot.data ?? const <Notifikasi>[];
+      body: FutureBuilder<List<Notifikasi>>(
+        future: _daftar,
+        builder: (
+          BuildContext context,
+          AsyncSnapshot<List<Notifikasi>> snapshot,
+        ) {
+          final List<Notifikasi> daftar = snapshot.data ?? const <Notifikasi>[];
+          final int belumDibaca = daftar.where((Notifikasi n) => !n.dibaca).length;
 
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+          return Column(
+            children: [
+              SaberPageHeader(
+                judul: 'Notifikasi',
+                subjudul: '$belumDibaca belum dibaca',
+                leading: SaberHeaderIconButton(
+                  ikon: Icons.chevron_left,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                trailing: belumDibaca == 0
+                    ? null
+                    : TextButton(
+                        onPressed: _tandaiDibaca,
+                        style: TextButton.styleFrom(
+                          foregroundColor: SaberColors.onPrimary,
+                        ),
+                        child: Text(
+                          'Tandai dibaca',
+                          style: SaberTypography.labelSm.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: SaberColors.onPrimary,
+                          ),
+                        ),
+                      ),
+              ),
+              Expanded(
+                child: snapshot.connectionState == ConnectionState.waiting
+                    ? const Center(child: CircularProgressIndicator())
+                    : daftar.isEmpty
+                        ? const SaberEmptyState(
+                            judul: 'Belum ada notifikasi',
+                            deskripsi:
+                                'Perubahan status laporan dan hasil pengajuan '
+                                'petugas muncul di sini.',
+                            ikon: Icons.notifications_none,
+                          )
+                        : _DaftarKelompok(notifikasi: daftar),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
 
-                if (daftar.isEmpty) {
-                  return const SaberEmptyState(
-                    judul: 'Belum ada notifikasi',
-                    deskripsi:
-                        'Perubahan status laporan dan hasil pengajuan petugas muncul di sini.',
-                    ikon: Icons.notifications_none,
-                  );
-                }
+/// Notifikasi dikelompokkan per periode: hari ini, minggu ini, dan lebih lama.
+class _DaftarKelompok extends StatelessWidget {
+  const _DaftarKelompok({required this.notifikasi});
 
-                return ListView.separated(
-                  padding: const EdgeInsets.all(SaberSpacing.pageMargin),
-                  itemCount: daftar.length,
-                  separatorBuilder: (_, __) =>
-                      const SizedBox(height: SaberSpacing.md),
-                  itemBuilder: (BuildContext context, int index) =>
-                      _BarisNotifikasi(notifikasi: daftar[index]),
-                );
-              },
-            ),
-          ),
+  final List<Notifikasi> notifikasi;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime now = DateTime.now();
+    final DateTime hariIni = DateTime(now.year, now.month, now.day);
+
+    final List<Notifikasi> hari = notifikasi
+        .where((Notifikasi n) => !n.waktu.isBefore(hariIni))
+        .toList();
+    final List<Notifikasi> minggu = notifikasi
+        .where(
+          (Notifikasi n) =>
+              n.waktu.isBefore(hariIni) &&
+              n.waktu.isAfter(hariIni.subtract(const Duration(days: 7))),
+        )
+        .toList();
+    final List<Notifikasi> lama = notifikasi
+        .where((Notifikasi n) => !n.waktu.isAfter(hariIni.subtract(const Duration(days: 7))))
+        .toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        SaberSpacing.pageMargin,
+        SaberSpacing.lg,
+        SaberSpacing.pageMargin,
+        SaberSpacing.xl,
+      ),
+      children: [
+        if (hari.isNotEmpty) ...[
+          _JudulKelompok(judul: 'Hari ini'),
+          ...hari.map((Notifikasi n) => _BarisNotifikasi(notifikasi: n)),
         ],
+        if (minggu.isNotEmpty) ...[
+          const SizedBox(height: SaberSpacing.lg),
+          _JudulKelompok(judul: 'Minggu ini'),
+          ...minggu.map((Notifikasi n) => _BarisNotifikasi(notifikasi: n)),
+        ],
+        if (lama.isNotEmpty) ...[
+          const SizedBox(height: SaberSpacing.lg),
+          _JudulKelompok(judul: 'Lebih lama'),
+          ...lama.map((Notifikasi n) => _BarisNotifikasi(notifikasi: n)),
+        ],
+      ],
+    );
+  }
+}
+
+/// Judul kelompok notifikasi.
+class _JudulKelompok extends StatelessWidget {
+  const _JudulKelompok({required this.judul});
+
+  final String judul;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SaberSpacing.sm),
+      child: Text(
+        judul,
+        style: SaberTypography.titleMd.copyWith(
+          fontWeight: FontWeight.w600,
+          color: SaberColors.textPrimary,
+        ),
       ),
     );
   }
@@ -79,6 +170,7 @@ class _BarisNotifikasi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.only(bottom: SaberSpacing.md),
       padding: const EdgeInsets.all(SaberSpacing.lg),
       decoration: BoxDecoration(
         color: SaberColors.surface,
@@ -96,11 +188,7 @@ class _BarisNotifikasi extends StatelessWidget {
               color: SaberColors.primaryTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.notifications_active_outlined,
-              size: 20,
-              color: SaberColors.primaryDark,
-            ),
+            child: Icon(_ikon, size: 20, color: SaberColors.primaryDark),
           ),
           const SizedBox(width: SaberSpacing.md),
           Expanded(
@@ -121,12 +209,36 @@ class _BarisNotifikasi extends StatelessWidget {
                     color: SaberColors.textVariant,
                   ),
                 ),
-                const SizedBox(height: SaberSpacing.xs),
-                Text(
-                  formatTanggalJam(notifikasi.waktu),
-                  style: SaberTypography.labelSm.copyWith(
-                    color: SaberColors.textSecondary,
-                  ),
+                const SizedBox(height: SaberSpacing.sm),
+                Row(
+                  children: [
+                    Text(
+                      formatWaktuRelatif(notifikasi.waktu),
+                      style: SaberTypography.labelSm.copyWith(
+                        color: SaberColors.textSecondary,
+                      ),
+                    ),
+                    if (notifikasi.badge != null) ...[
+                      const SizedBox(width: SaberSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: SaberColors.primaryTint,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          notifikasi.badge!,
+                          style: SaberTypography.labelSm.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: SaberColors.primaryDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -144,4 +256,11 @@ class _BarisNotifikasi extends StatelessWidget {
       ),
     );
   }
+
+  IconData get _ikon => switch (notifikasi.jenis) {
+        NotifikasiJenis.laporan => Icons.description_outlined,
+        NotifikasiJenis.poin => Icons.stars_outlined,
+        NotifikasiJenis.petugas => Icons.assignment_turned_in_outlined,
+        NotifikasiJenis.peringkat => Icons.leaderboard_outlined,
+      };
 }

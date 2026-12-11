@@ -20,7 +20,7 @@ class _PilihPeranPageState extends State<PilihPeranPage> {
     // Petugas belum punya peran aktif, jadi lewat jalur pengajuan atau kode
     // undangan. Warga langsung masuk ke layar akun.
     if (_dipilih == UserRole.petugas) {
-      Navigator.of(context).pushReplacementNamed('/pengajuan-petugas');
+      Navigator.of(context).pushReplacementNamed('/aktivasi-petugas');
       return;
     }
     Navigator.of(context).pushReplacementNamed('/login');
@@ -116,7 +116,7 @@ class _PilihPeranPageState extends State<PilihPeranPage> {
                 children: [
                   SaberPrimaryButton(
                     label: _dipilih == UserRole.petugas
-                        ? 'Ajukan sebagai Petugas'
+                        ? 'Aktifkan sebagai Petugas'
                         : 'Lanjutkan sebagai Warga',
                     onPressed: _lanjutkan,
                   ),

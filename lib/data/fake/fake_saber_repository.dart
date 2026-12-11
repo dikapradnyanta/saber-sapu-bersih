@@ -26,6 +26,7 @@ class FakeSaberRepository implements SaberRepository {
   final List<ReportStatusLog> _logs = [];
   final List<PetugasApplication> _pengajuan = [];
   final List<InviteCode> _kodeUndangan = [];
+  final List<Notifikasi> _notifikasi = [];
   int _counter = 0;
 
   /// Nomor urut laporan, dipakai sebagai nomor tiket (#SBR-0482).
@@ -114,14 +115,27 @@ class FakeSaberRepository implements SaberRepository {
     );
     _reports[index] = baru;
 
-    _logs.add(
-      ReportStatusLog(
-        id: _id('log'),
-        laporanId: laporanId,
-        dariStatus: lama.status,
-        keStatus: status,
-        oleh: lama.pelaporId,
+    final ReportStatusLog log = ReportStatusLog(
+      id: _id('log'),
+      laporanId: laporanId,
+      dariStatus: lama.status,
+      keStatus: status,
+      oleh: lama.pelaporId,
+      waktu: now,
+    );
+    _logs.add(log);
+
+    _notifikasi.add(
+      Notifikasi(
+        id: 'notif-${log.id}',
+        userId: lama.pelaporId,
+        judul: 'Laporan ${nomorTiket(laporanId)}',
+        pesan: 'Status laporan berubah ke ${reportStatusLabels[status]}',
         waktu: now,
+        jenis: status == ReportStatus.selesai
+            ? NotifikasiJenis.poin
+            : NotifikasiJenis.laporan,
+        badge: status == ReportStatus.selesai ? '+10 poin' : null,
       ),
     );
 
@@ -166,6 +180,16 @@ class FakeSaberRepository implements SaberRepository {
       dokumenUrl: dokumenUrl,
     );
     _pengajuan.add(pengajuan);
+    _notifikasi.add(
+      Notifikasi(
+        id: 'notif-pengajuan-${pengajuan.id}',
+        userId: userId,
+        judul: 'Pengajuan sebagai petugas',
+        pesan: 'Status pengajuanmu: ${pengajuanStatusLabels[pengajuan.status]!}',
+        waktu: pengajuan.dibuatPada,
+        jenis: NotifikasiJenis.petugas,
+      ),
+    );
     return pengajuan;
   }
 
@@ -216,37 +240,21 @@ class FakeSaberRepository implements SaberRepository {
 
   @override
   Future<List<Notifikasi>> daftarNotifikasi(String userId) async {
-    final List<Notifikasi> hasil = [];
-
-    final PetugasApplication? pengajuan = await pengajuanPetugas(userId);
-    if (pengajuan != null) {
-      hasil.add(
-        Notifikasi(
-          id: 'notif-pengajuan-${pengajuan.id}',
-          judul: 'Pengajuan sebagai petugas',
-          pesan: 'Status pengajuanmu: ${pengajuanStatusLabels[pengajuan.status]!}',
-          waktu: pengajuan.dibuatPada,
-        ),
-      );
-    }
-
-    for (final Report laporan in _reports.where((Report r) => r.pelaporId == userId)) {
-      for (final ReportStatusLog log in _logs.where(
-        (ReportStatusLog l) => l.laporanId == laporan.id,
-      )) {
-        hasil.add(
-          Notifikasi(
-            id: 'notif-log-${log.id}',
-            judul: 'Laporan ${nomorTiket(laporan.id)}',
-            pesan: 'Status laporan berubah ke ${reportStatusLabels[log.keStatus]}',
-            waktu: log.waktu,
-          ),
-        );
-      }
-    }
+    final List<Notifikasi> hasil = _notifikasi
+        .where((Notifikasi n) => n.userId == userId)
+        .toList();
 
     hasil.sort((Notifikasi a, Notifikasi b) => b.waktu.compareTo(a.waktu));
     return List.unmodifiable(hasil);
+  }
+
+  @override
+  Future<void> tandaiNotifikasiDibaca(String userId) async {
+    for (int i = 0; i < _notifikasi.length; i++) {
+      if (_notifikasi[i].userId == userId) {
+        _notifikasi[i] = _notifikasi[i].copyWith(dibaca: true);
+      }
+    }
   }
 
   /// Data contoh untuk mode demo. Tidak pernah menyentuh backend.
@@ -270,6 +278,59 @@ class FakeSaberRepository implements SaberRepository {
         kode: 'SB2025',
         dibuatOleh: 'admin-1',
         kedaluwarsaPada: now.subtract(const Duration(days: 1)),
+      ),
+    ]);
+
+    _notifikasi.add(
+      Notifikasi(
+        id: 'notif-pengajuan-demo',
+        userId: 'warga-1',
+        judul: 'Pengajuan sebagai petugas',
+        pesan: 'Status pengajuanmu: Menunggu',
+        waktu: now.subtract(const Duration(hours: 6)),
+        jenis: NotifikasiJenis.petugas,
+      ),
+    );
+
+    _notifikasi.addAll([
+      Notifikasi(
+        id: 'notif-demo-1',
+        userId: 'warga-1',
+        judul: 'Laporan #SBR-0479 selesai',
+        pesan:
+            'Jl. Gatot Subroto Timur sudah dibersihkan petugas. '
+            'Kamu mendapat +10 poin.',
+        waktu: now.subtract(const Duration(minutes: 14)),
+        jenis: NotifikasiJenis.poin,
+        badge: '+10 poin',
+      ),
+      Notifikasi(
+        id: 'notif-demo-2',
+        userId: 'warga-1',
+        judul: 'Armada menuju Jl. Tukad Yeh Aya',
+        pesan:
+            'Petugas sedang dalam perjalanan mengangkut laporan #SBR-0483.',
+        waktu: now.subtract(const Duration(hours: 1)),
+        jenis: NotifikasiJenis.laporan,
+      ),
+      Notifikasi(
+        id: 'notif-demo-3',
+        userId: 'warga-1',
+        judul: 'Laporan di Gang Melati diverifikasi',
+        pesan:
+            'Petugas Wayan Sari mengonfirmasi titik sampah dan menjadwalkan '
+            'pengangkutan.',
+        waktu: now.subtract(const Duration(days: 1, minutes: 20)),
+        jenis: NotifikasiJenis.laporan,
+      ),
+      Notifikasi(
+        id: 'notif-demo-4',
+        userId: 'warga-1',
+        judul: 'Peringkat #4 di Denpasar Selatan',
+        pesan:
+            'Total 140 poin terkumpul minggu ini dari 14 laporan terverifikasi.',
+        waktu: now.subtract(const Duration(days: 2)),
+        jenis: NotifikasiJenis.peringkat,
       ),
     ]);
 

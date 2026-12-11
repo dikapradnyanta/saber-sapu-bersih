@@ -17,6 +17,12 @@ String nomorTiket(String id) {
   return '#SBR-${angka.padLeft(4, '0')}';
 }
 
+/// Nomor pengajuan petugas, contoh "#PJ-0001".
+String nomorPengajuan(String id) {
+  final String angka = id.replaceAll(RegExp(r'[^0-9]'), '');
+  return '#PJ-${angka.padLeft(4, '0')}';
+}
+
 /// Format tanggal dan jam singkat, contoh "10 Des, 09:14".
 String formatTanggalJam(DateTime waktu) {
   const List<String> bulan = [

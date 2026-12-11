@@ -7,7 +7,6 @@ import 'package:saber/data/repository_scope.dart';
 import 'package:saber/features/warga/petugas/notifikasi_page.dart';
 import 'package:saber/features/warga/petugas/pengajuan_petugas_page.dart';
 import 'package:saber/features/warga/petugas/status_verifikasi_page.dart';
-
 void main() {
   final DateTime now = DateTime(2026, 12, 11, 9);
 
@@ -56,21 +55,44 @@ void main() {
       final List<Notifikasi> daftar = await repo.daftarNotifikasi('warga-1');
 
       expect(daftar, isNotEmpty);
-      expect(daftar.first.judul, contains('Pengajuan'));
+      expect(
+        daftar.any((Notifikasi n) => n.judul.contains('Pengajuan')),
+        isTrue,
+      );
+    });
+
+    test('tandai dibaca menandai semua notifikasi', () async {
+      final FakeSaberRepository repo = build(demo: true);
+
+      await repo.tandaiNotifikasiDibaca('warga-1');
+
+      final List<Notifikasi> daftar = await repo.daftarNotifikasi('warga-1');
+      expect(daftar.where((Notifikasi n) => !n.dibaca), isEmpty);
     });
   });
 
   group('layar petugas', () {
     testWidgets('formulir menolak isian kosong', (WidgetTester tester) async {
       await tester.pumpWidget(
-        bungkus(repo: build(), anak: const PengajuanPetugasPage()),
+        bungkus(repo: build(), anak: const AktivasiPetugasPage(tabAwal: AktivasiTab.formulir)),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Kirim Pengajuan'));
+      await tester.tap(find.text('Ajukan sebagai petugas'));
       await tester.pump();
 
       expect(find.text('Nama lengkap wajib diisi'), findsOneWidget);
+    });
+
+    testWidgets('tab kode undangan menampilkan input kode',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        bungkus(repo: build(), anak: const AktivasiPetugasPage()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Masukkan kode undangan'), findsOneWidget);
+      expect(find.text('Gunakan kode undangan'), findsOneWidget);
     });
 
     testWidgets('status menunggu tampil di layar verifikasi',
@@ -81,7 +103,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Pengajuan sedang diverifikasi'), findsOneWidget);
-      expect(find.text('Menunggu'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Pemeriksaan oleh Admin DLHK'),
+        200,
+      );
+      expect(find.text('Pemeriksaan oleh Admin DLHK'), findsOneWidget);
+      expect(find.text('Lanjut ke Beranda Warga'), findsOneWidget);
     });
 
     testWidgets('notifikasi menampilkan daftar', (WidgetTester tester) async {
@@ -90,7 +117,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Pengajuan sebagai petugas'), findsOneWidget);
+      expect(find.text('Laporan #SBR-0479 selesai'), findsOneWidget);
+      expect(find.text('Hari ini'), findsOneWidget);
     });
   });
 }

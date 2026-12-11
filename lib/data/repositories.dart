@@ -57,6 +57,9 @@ abstract interface class SaberRepository {
 
   /// Notifikasi dalam aplikasi milik pengguna, terbaru di awal.
   Future<List<Notifikasi>> daftarNotifikasi(String userId);
+
+  /// Menandai semua notifikasi milik pengguna sebagai sudah dibaca.
+  Future<void> tandaiNotifikasiDibaca(String userId);
 }
 
 /// Laporan baru ditolak karena ada laporan lain yang terlalu dekat.

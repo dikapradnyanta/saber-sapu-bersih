@@ -192,7 +192,7 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         TextButton(
                           onPressed: () =>
-                              Navigator.of(context).pushNamed('/kode-undangan'),
+                              Navigator.of(context).pushNamed('/aktivasi-petugas'),
                           child: Text(
                             'Gunakan kode undangan petugas',
                             style: SaberTypography.labelSm.copyWith(
