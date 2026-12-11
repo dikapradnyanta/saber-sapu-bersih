@@ -33,13 +33,16 @@ class _PilihPeranPageState extends State<PilihPeranPage> {
               child: Stack(
                 children: [
                   const Positioned.fill(
-                    child: SaberHeaderBackground(),
+                    child: SaberHeaderBackground(scrim: 0.55),
                   ),
                   const Positioned(
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: SaberWaveEdge(color: SaberColors.surface),
+                    child: SaberWaveEdge(
+                      color: SaberColors.surface,
+                      wave: SaberWave.tipis,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(

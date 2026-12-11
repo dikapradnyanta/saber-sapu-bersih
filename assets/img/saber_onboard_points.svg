@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" fill="none">
+  <!-- Soft mint organic blobs & geometric accents -->
+  <path d="M84 250 C58 216 66 154 108 130 C146 108 166 78 216 74 C278 70 336 112 342 172 C348 222 316 250 288 250 Z" fill="#E3F5EC"/>
+  <circle cx="136" cy="112" r="34" fill="#D4F0E3"/>
+  <circle cx="176" cy="58" r="8" fill="#B5E3D0"/>
+  <polygon points="216,74 256,54 260,92" fill="#188C82"/>
+  <polygon points="274,104 306,80 318,118" stroke="#A6DFCD" stroke-width="2.5" fill="none"/>
+
+  <!-- Ground baseline -->
+  <line x1="50" y1="250" x2="356" y2="250" stroke="#2B342E" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Left tilted smartphone showing medal & +10 -->
+  <g transform="translate(104 166) rotate(4)">
+    <rect x="-32" y="-66" width="70" height="128" rx="14" fill="#232B26"/>
+    <rect x="-36" y="-68" width="70" height="128" rx="14" fill="#329248" stroke="#232B26" stroke-width="1.8"/>
+    <rect x="-29" y="-56" width="56" height="102" rx="7" fill="#FFFFFF" stroke="#232B26" stroke-width="1.2"/>
+    <rect x="-8" y="-63" width="14" height="2.8" rx="1.4" fill="#232B26"/>
+    <rect x="-6" y="51" width="12" height="3.2" rx="1.6" fill="#232B26"/>
+
+    <!-- Medal inside screen -->
+    <polygon points="-20,-55 -10,-55 -1,-33 -8,-30" fill="#329248" stroke="#232B26" stroke-width="1"/>
+    <polygon points="18,-55 8,-55 -1,-33 6,-30" fill="#178C82" stroke="#232B26" stroke-width="1"/>
+    <circle cx="-1" cy="-22" r="14" fill="#5BB13B" stroke="#232B26" stroke-width="1.2"/>
+    <circle cx="-1" cy="-22" r="10.5" fill="none" stroke="#232B26" stroke-width="1"/>
+    <path d="M-1 -30 C-5 -25 -5 -18 -1 -14 C3 -18 3 -25 -1 -30 Z" fill="#329248" stroke="#232B26" stroke-width="1"/>
+    <line x1="-1" y1="-29" x2="-1" y2="-14" stroke="#232B26" stroke-width="1"/>
+
+    <!-- +10 pill -->
+    <rect x="-21" y="10" width="40" height="19" rx="5" fill="#188C82"/>
+    <text x="-1" y="24" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700">+10</text>
+  </g>
+
+  <!-- Left Potted Plant -->
+  <g stroke="#232B26" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M150 226 L142 204 M150 226 L150 198 M150 226 L158 204" stroke="#232B26" stroke-width="1.5"/>
+    <path d="M137 210 C134 202 140 198 145 206 Z" fill="#46A635"/>
+    <path d="M146 202 C146 192 154 192 154 202 Z" fill="#59B43B"/>
+    <path d="M163 210 C166 202 160 198 155 206 Z" fill="#46A635"/>
+    <path d="M140 226 H160 L157 250 H143 Z" fill="#3E954B"/>
+    <rect x="138" y="222" width="24" height="5" rx="2" fill="#59B43B"/>
+  </g>
+
+  <!-- 1-2-3 Podium -->
+  <g stroke="#232B26" stroke-width="1.4" stroke-linejoin="round">
+    <!-- #2 -->
+    <rect x="174" y="206" width="40" height="44" fill="#44993B"/>
+    <text x="194" y="236" text-anchor="middle" fill="#FFFFFF" stroke="none" font-family="sans-serif" font-size="22" font-weight="700">2</text>
+    <!-- #1 -->
+    <rect x="214" y="184" width="44" height="66" fill="#1C7C72"/>
+    <text x="236" y="226" text-anchor="middle" fill="#FFFFFF" stroke="none" font-family="sans-serif" font-size="24" font-weight="700">1</text>
+    <!-- #3 -->
+    <rect x="258" y="218" width="40" height="32" fill="#194441"/>
+    <text x="278" y="242" text-anchor="middle" fill="#FFFFFF" stroke="none" font-family="sans-serif" font-size="21" font-weight="700">3</text>
+  </g>
+
+  <!-- Golden Leaf Trophy on #1 -->
+  <g stroke="#232B26" stroke-width="1.3" stroke-linejoin="round">
+    <rect x="224" y="179" width="24" height="5" fill="#2D8641"/>
+    <rect x="228" y="170" width="16" height="9" fill="#E8BA46"/>
+    <rect x="234" y="164" width="4" height="6" fill="#E8BA46"/>
+    <path d="M236 124 C222 135 220 153 236 165 C252 153 250 135 236 124 Z" fill="#F2C24D"/>
+    <line x1="236" y1="127" x2="236" y2="165" stroke="#232B26" stroke-width="1.2"/>
+    <line x1="236" y1="143" x2="227" y2="136" stroke="#232B26" stroke-width="1"/>
+    <line x1="236" y1="152" x2="226" y2="144" stroke="#232B26" stroke-width="1"/>
+    <line x1="236" y1="143" x2="245" y2="136" stroke="#232B26" stroke-width="1"/>
+    <line x1="236" y1="152" x2="246" y2="144" stroke="#232B26" stroke-width="1"/>
+  </g>
+
+  <!-- Right Potted Plant -->
+  <g stroke="#232B26" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M320 226 L312 204 M320 226 L320 198 M320 226 L328 204" stroke="#232B26" stroke-width="1.5"/>
+    <path d="M307 210 C304 202 310 198 315 206 Z" fill="#46A635"/>
+    <path d="M316 202 C316 192 324 192 324 202 Z" fill="#59B43B"/>
+    <path d="M333 210 C336 202 330 198 325 206 Z" fill="#46A635"/>
+    <path d="M310 226 H330 L327 250 H313 Z" fill="#3E954B"/>
+    <rect x="308" y="222" width="24" height="5" rx="2" fill="#59B43B"/>
+  </g>
+</svg>

@@ -224,12 +224,17 @@ class _HeaderAuth extends StatelessWidget {
       color: SaberColors.primaryDark,
       child: Stack(
         children: [
-          const Positioned.fill(child: SaberHeaderBackground()),
+          const Positioned.fill(
+            child: SaberHeaderBackground(scrim: 0.55),
+          ),
           const Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            child: SaberWaveEdge(color: SaberColors.surface, amplitude: 22),
+            child: SaberWaveEdge(
+              color: SaberColors.surface,
+              wave: SaberWave.naikHalus,
+            ),
           ),
           Center(
             child: Container(

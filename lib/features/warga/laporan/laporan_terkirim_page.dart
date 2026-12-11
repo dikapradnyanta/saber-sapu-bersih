@@ -82,6 +82,15 @@ class _HeroTerkirim extends StatelessWidget {
       child: Stack(
         children: [
           const Positioned.fill(child: SaberHeaderBackground()),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SaberWaveEdge(
+              color: SaberColors.surface,
+              wave: SaberWave.rendah,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               SaberSpacing.pageMargin,

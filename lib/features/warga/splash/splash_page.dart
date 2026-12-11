@@ -1,7 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/theme.dart';
-import '../../../core/widgets.dart';
 
 /// Layar pembuka Saber: logo, nama, dan tagline di atas latar hijau tua.
 class SplashPage extends StatefulWidget {
@@ -34,32 +34,66 @@ class _SplashPageState extends State<SplashPage> {
       backgroundColor: SaberColors.primaryDark,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: SaberHeaderBackground(),
+          Positioned.fill(
+            child: Image.asset(
+              'assets/img/image-b75f25.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    SaberColors.primaryDark.withValues(alpha: 0.45),
+                    const Color(0xFF111814).withValues(alpha: 0.60),
+                    SaberColors.primaryDark.withValues(alpha: 0.55),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.85,
+                child: SvgPicture.asset(
+                  'assets/img/saber_splash_botanical.svg',
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+            ),
           ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SaberSpacing.pageMargin,
-                vertical: SaberSpacing.xxl,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Saber',
-                    style: SaberTypography.displayLg.copyWith(
-                      color: SaberColors.onPrimary,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SaberSpacing.pageMargin,
+                  vertical: SaberSpacing.xxl,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Saber',
+                      style: SaberTypography.displayLg.copyWith(
+                        color: SaberColors.onPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: SaberSpacing.xs),
-                  Text(
-                    'Sapu Bersih Sampah Liar',
-                    style: SaberTypography.bodyMd.copyWith(
-                      color: SaberColors.onPrimary,
+                    const SizedBox(height: SaberSpacing.xs),
+                    Text(
+                      'Sapu Bersih Sampah Liar',
+                      style: SaberTypography.bodyMd.copyWith(
+                        color: SaberColors.onPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

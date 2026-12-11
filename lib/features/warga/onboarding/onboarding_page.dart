@@ -122,8 +122,8 @@ class _HalamanSatu extends StatelessWidget {
           ),
         ),
         const SaberWaveDivider(
-          topColor: SaberColors.surface,
           bottomColor: SaberColors.primaryDark,
+          wave: SaberWave.immutable,
         ),
         Expanded(
           flex: 4,
@@ -137,9 +137,12 @@ class _HalamanSatu extends StatelessWidget {
                 SaberSpacing.xl,
               ),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _TeksOnboarding(judul: judul, deskripsi: deskripsi),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: _TeksOnboarding(judul: judul, deskripsi: deskripsi),
+                    ),
+                  ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -199,8 +202,8 @@ class _HalamanDua extends StatelessWidget {
           ),
         ),
         const SaberWaveDivider(
-          topColor: SaberColors.secondary,
-          bottomColor: SaberColors.surface,
+          bottomColor: SaberColors.secondary,
+          wave: SaberWave.turun,
         ),
         Expanded(
           flex: 4,
@@ -268,8 +271,8 @@ class _HalamanTiga extends StatelessWidget {
           ),
         ),
         const SaberWaveDivider(
-          topColor: SaberColors.surface,
           bottomColor: SaberColors.primaryDark,
+          wave: SaberWave.turun,
         ),
         Expanded(
           flex: 4,
@@ -283,9 +286,12 @@ class _HalamanTiga extends StatelessWidget {
                 SaberSpacing.xl,
               ),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _TeksOnboarding(judul: judul, deskripsi: deskripsi),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: _TeksOnboarding(judul: judul, deskripsi: deskripsi),
+                    ),
+                  ),
                   Column(
                     children: [
                       dots,

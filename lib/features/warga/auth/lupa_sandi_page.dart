@@ -52,13 +52,16 @@ class _LupaSandiPageState extends State<LupaSandiPage> {
               child: Stack(
                 children: [
                   const Positioned.fill(
-                    child: SaberHeaderBackground(),
+                    child: SaberHeaderBackground(scrim: 0.65),
                   ),
                   const Positioned(
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: SaberWaveEdge(color: SaberColors.surface, amplitude: 18),
+                    child: SaberWaveEdge(
+                      color: SaberColors.surface,
+                      wave: SaberWave.tipisMiring,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(

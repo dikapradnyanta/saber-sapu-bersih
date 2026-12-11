@@ -87,7 +87,10 @@ class _KartuRingkasan extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SaberPhotoPlaceholder(),
+          const SaberPhotoPlaceholder(
+            size: 80,
+            assetPath: 'assets/img/saber_onboard_report.svg',
+          ),
           const SizedBox(width: SaberSpacing.md),
           Expanded(
             child: Column(

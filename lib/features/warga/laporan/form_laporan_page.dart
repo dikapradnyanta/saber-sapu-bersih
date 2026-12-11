@@ -293,7 +293,7 @@ class _KotakFoto extends StatelessWidget {
         ),
         child: Row(
           children: [
-            SaberPhotoPlaceholder(size: 56),
+            SaberPhotoPlaceholder(size: 64),
             const SizedBox(width: SaberSpacing.md),
             Expanded(
               child: Column(
@@ -344,7 +344,10 @@ class _KartuLokasi extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.location_on, size: 22, color: SaberColors.primaryDark),
+          const SaberPhotoPlaceholder(
+            size: 48,
+            assetPath: 'assets/img/saber_svc_map.svg',
+          ),
           const SizedBox(width: SaberSpacing.md),
           Expanded(
             child: Column(

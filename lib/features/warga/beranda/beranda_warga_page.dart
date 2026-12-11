@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -46,21 +47,21 @@ class BerandaWargaPage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _LayananTile(
-                              ikon: Icons.add_a_photo_outlined,
+                              assetPath: 'assets/img/saber_svc_report.svg',
                               label: 'Lapor',
                             ),
                           ),
                           SizedBox(width: SaberSpacing.md),
                           Expanded(
                             child: _LayananTile(
-                              ikon: Icons.map_outlined,
+                              assetPath: 'assets/img/saber_svc_map.svg',
                               label: 'Peta Titik',
                             ),
                           ),
                           SizedBox(width: SaberSpacing.md),
                           Expanded(
                             child: _LayananTile(
-                              ikon: Icons.stars_outlined,
+                              assetPath: 'assets/img/saber_svc_points.svg',
                               label: 'Poin Saya',
                             ),
                           ),
@@ -212,7 +213,7 @@ class _BannerKampanye extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SaberIllustrationView(SaberIllustration.lapor, width: 64),
+          const SaberIllustrationView(SaberIllustration.lapor, width: 96),
           const SizedBox(width: SaberSpacing.lg),
           Expanded(
             child: Column(
@@ -257,9 +258,9 @@ class _BannerKampanye extends StatelessWidget {
 
 /// Kotak layanan cepat.
 class _LayananTile extends StatelessWidget {
-  const _LayananTile({required this.ikon, required this.label});
+  const _LayananTile({required this.assetPath, required this.label});
 
-  final IconData ikon;
+  final String assetPath;
   final String label;
 
   @override
@@ -276,7 +277,12 @@ class _LayananTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(ikon, size: 22, color: SaberColors.primaryDark),
+          SvgPicture.asset(
+            assetPath,
+            width: 48,
+            height: 48,
+            fit: BoxFit.contain,
+          ),
           const SizedBox(height: SaberSpacing.sm),
           Text(
             label,
