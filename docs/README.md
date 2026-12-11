@@ -3,6 +3,7 @@
 - [Tech stack](tech-stack.md) - daftar teknologi, versi, dan alasannya.
 - [Desain layar](desain-layar.md) - pemetaan layar Google Stitch ke tugas.
 - [Panduan gaya](../design.md) - warna, tipografi, radius, dan jarak.
+- [Tangkapan layar](screenshot/) - tangkapan layar fitur di folder `screenshot/`.
 
 ## Alur kerja Git
 

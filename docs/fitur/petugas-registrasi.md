@@ -52,6 +52,13 @@ Supabase aktif.
 3. Di mode demo, kode undangan yang masih berlaku adalah `SB2026` dan yang
    kedaluwarsa `SB2025`.
 
+## Tangkapan Layar
+
+- [Aktivasi petugas, tab Kode Undangan](../screenshot/aktivasi-petugas-kode.png)
+- [Aktivasi petugas, tab Ajukan Formulir](../screenshot/aktivasi-petugas-formulir.png)
+- [Status verifikasi pengajuan](../screenshot/status-verifikasi.png)
+- [Daftar notifikasi](../screenshot/notifikasi.png)
+
 ## Catatan
 
 - Id pengguna masih `warga-1` seperti di layar lain, karena belum ada session
