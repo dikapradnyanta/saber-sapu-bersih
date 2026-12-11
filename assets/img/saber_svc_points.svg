@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <!-- Ribbon at top -->
+  <g>
+    <polygon points="88,28 116,28 132,64 114,68" fill="#0F6B38" stroke="#0B4F28" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="168,28 140,28 124,64 142,68" fill="#168346" stroke="#0B4F28" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Gold ribbon accent -->
+    <polygon points="145,28 168,28 165,35 142,35" fill="#F2B729"/>
+  </g>
+
+  <!-- Connector ring -->
+  <circle cx="128" cy="70" r="10.5" fill="#FFFFFF" stroke="#0B4F28" stroke-width="3"/>
+  <circle cx="128" cy="70" r="8" fill="none" stroke="#F2B729" stroke-width="4.5"/>
+
+  <!-- Shield Badge Outer & Gold Border -->
+  <path d="M128 74 L198 100 V142 C198 182 167 213 128 228 C89 213 58 182 58 142 V100 Z" fill="#F2B729" stroke="#0B4F28" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Inner Shield Green Body -->
+  <path d="M128 84 L188 106 V142 C188 176 161 203 128 217 C95 203 68 176 68 142 V106 Z" fill="#127C3F" stroke="#0B4F28" stroke-width="2"/>
+  <!-- Subtle right-half depth -->
+  <path d="M128 84 L188 106 V142 C188 176 161 203 128 217 Z" fill="#0E6C36"/>
+
+  <!-- Center Golden Leaf Emblem -->
+  <g stroke="#F2B729" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 106 C106 122 98 144 103 164 C107 177 117 183 128 184 C139 183 149 177 153 164 C158 144 150 122 128 106 Z" fill="none"/>
+    <line x1="128" y1="108" x2="128" y2="193"/>
+    <line x1="128" y1="145" x2="108" y2="129"/>
+    <line x1="128" y1="165" x2="105" y2="149"/>
+    <line x1="128" y1="145" x2="148" y2="129"/>
+    <line x1="128" y1="165" x2="151" y2="149"/>
+  </g>
+</svg>

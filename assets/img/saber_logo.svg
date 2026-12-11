@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" fill="none">
+  <defs>
+    <!-- Bagian putih asli (jendela kabin dan pusat roda) dijadikan lubang
+         tembus pandang supaya logo bisa dipakai di latar warna apa pun. -->
+    <mask id="lubang" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="440">
+      <rect width="560" height="440" fill="#FFFFFF" />
+      <path d="M388 208 H438 C450 208 458 214 462 224 L474 250 H388 V208 Z" fill="#000000" />
+      <circle cx="212" cy="352" r="16" fill="#000000" />
+      <circle cx="424" cy="352" r="16" fill="#000000" />
+    </mask>
+  </defs>
+
+  <g mask="url(#lubang)">
+    <path d="M46 196 H112" stroke="#A3E635" stroke-width="18" stroke-linecap="round" />
+    <path d="M34 238 H92" stroke="#1F8C7A" stroke-width="18" stroke-linecap="round" />
+
+    <g transform="translate(242, 128) rotate(-14)">
+      <rect x="-92" y="-13" width="184" height="26" rx="13" fill="#1F8C7A" />
+      <path d="M-32 -13 V-26 C-32 -34 -25 -40 -17 -40 H17 C25 -40 32 -34 32 -26 V-13 Z" fill="#1F8C7A" />
+    </g>
+
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M150 170 H334 C342 170 348 178 346 186 L326 278 C322 291 310 298 296 298 H188 C174 298 162 291 158 278 L138 186 C136 178 142 170 150 170 Z M206 206 C194 206 184 217 184 231 C184 245 194 256 206 256 C218 256 228 245 228 231 C228 217 218 206 206 206 Z M278 206 C266 206 256 217 256 231 C256 245 266 256 278 256 C290 256 300 245 300 231 C300 217 290 206 278 206 Z" fill="#4A9A2C" />
+
+    <path d="M364 186 H440 C460 186 476 198 484 216 L504 256 C508 266 508 298 486 298 H364 V186 Z" fill="#1F8C7A" />
+
+    <circle cx="212" cy="352" r="38" fill="#2F7A2A" />
+    <circle cx="424" cy="352" r="38" fill="#2F7A2A" />
+  </g>
+</svg>

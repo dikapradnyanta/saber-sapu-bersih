@@ -7,8 +7,9 @@ plugins {
 
 android {
     namespace = "com.kelompok4.saber"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Plugin geolocator, image_picker, dan ML Kit demanding SDK 36 dan NDK 27.
+    compileSdk = 36
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
