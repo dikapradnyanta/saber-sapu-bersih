@@ -430,7 +430,7 @@ class _KotakDokumen extends StatelessWidget {
               'Wajib',
               style: SaberTypography.labelSm.copyWith(
                 fontWeight: FontWeight.w600,
-                color: SaberColors.statusTerlambat,
+                color: SaberColors.secondary,
               ),
             ),
           ],
