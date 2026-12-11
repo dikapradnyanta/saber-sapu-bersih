@@ -5,9 +5,11 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
+import '../../../data/ai/deteksi_foto_ai.dart';
 import '../../../data/models.dart';
 import '../../../data/repositories.dart';
 import '../../../data/repository_scope.dart';
+import '../../../domain/ai_saran.dart';
 import '../../../domain/duplicate.dart';
 import 'laporan_terkirim_page.dart';
 import 'pilih_titik_lokasi_page.dart';
@@ -28,6 +30,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
   final ImagePicker _picker = ImagePicker();
 
   XFile? _foto;
+  SaranAi? _saran;
   LatLng _titik = _titikAwal;
   String _jenis = 'Rumah Tangga';
   bool _mengirim = false;
@@ -47,7 +50,12 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
 
   Future<void> _ambilFoto() async {
     final XFile? foto = await _picker.pickImage(source: ImageSource.camera);
-    if (foto != null && mounted) setState(() => _foto = foto);
+    if (foto == null) return;
+
+    setState(() => _foto = foto);
+    // Saran AI dihitung di HP. Kalau deteksi gagal, laporan tetap dikirim.
+    final SaranAi? saran = await deteksiFoto(foto.path);
+    if (mounted) setState(() => _saran = saran);
   }
 
   Future<void> _pilihDiPeta() async {
@@ -80,6 +88,8 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
             : _keterangan.text.trim(),
         alamat: 'Jl. Tukad Yeh Aya No. 42',
         jenisSampah: _jenis,
+        aiLabel: _saran == null ? null : verdictAiLabels[_saran!.verdict],
+        aiSkor: _saran?.skor,
       );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
@@ -144,7 +154,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                       aksi: 'Wajib',
                     ),
                     const SizedBox(height: SaberSpacing.sm),
-                    _KotakFoto(foto: _foto, onAmbil: _ambilFoto),
+                    _KotakFoto(foto: _foto, saran: _saran, onAmbil: _ambilFoto),
                     const SizedBox(height: SaberSpacing.xl),
                     _JudulBagian(
                       judul: 'Titik Lokasi GPS',
@@ -271,9 +281,14 @@ class _JudulBagian extends StatelessWidget {
 
 /// Kotak ambil foto. Susunan horizontal seperti desain Stitch.
 class _KotakFoto extends StatelessWidget {
-  const _KotakFoto({required this.foto, required this.onAmbil});
+  const _KotakFoto({
+    required this.foto,
+    required this.saran,
+    required this.onAmbil,
+  });
 
   final XFile? foto;
+  final SaranAi? saran;
   final VoidCallback onAmbil;
 
   @override
@@ -307,7 +322,11 @@ class _KotakFoto extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Pastikan tumpukan terlihat jelas',
+                    saran == null
+                        ? 'Pastikan tumpukan terlihat jelas'
+                        : 'Saran AI: ${saran!.label} '
+                            '(${verdictAiLabels[saran!.verdict]}, '
+                            '${(saran!.skor * 100).round()}%)',
                     style: SaberTypography.labelSm.copyWith(
                       color: SaberColors.textVariant,
                     ),
