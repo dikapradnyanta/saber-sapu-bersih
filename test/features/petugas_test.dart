@@ -112,8 +112,12 @@ void main() {
     });
 
     testWidgets('notifikasi menampilkan daftar', (WidgetTester tester) async {
+      // Pengelompokan memakai jam asli, jadi repo juga memakai jam asli.
       await tester.pumpWidget(
-        bungkus(repo: build(demo: true), anak: const NotifikasiPage()),
+        bungkus(
+          repo: FakeSaberRepository(demo: true),
+          anak: const NotifikasiPage(),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -123,7 +127,10 @@ void main() {
 
     testWidgets('tandai dibaca tidak melempar error', (WidgetTester tester) async {
       await tester.pumpWidget(
-        bungkus(repo: build(demo: true), anak: const NotifikasiPage()),
+        bungkus(
+          repo: FakeSaberRepository(demo: true),
+          anak: const NotifikasiPage(),
+        ),
       );
       await tester.pumpAndSettle();
 
