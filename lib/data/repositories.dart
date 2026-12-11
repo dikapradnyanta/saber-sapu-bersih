@@ -34,6 +34,29 @@ abstract interface class SaberRepository {
   Future<Report> ubahStatus(String laporanId, ReportStatus status);
 
   Future<List<ReportStatusLog>> statusLog(String laporanId);
+
+  /// Mengirim pengajuan sebagai petugas. Statusnya langsung [PengajuanStatus.menunggu].
+  Future<PetugasApplication> ajukanPetugas({
+    required String userId,
+    required String namaLengkap,
+    required String instansi,
+    required String noHp,
+    required String noIdentitas,
+    required String alasan,
+    String? dokumenUrl,
+  });
+
+  /// Pengajuan petugas terakhir milik pengguna, atau null kalau belum pernah.
+  Future<PetugasApplication?> pengajuanPetugas(String userId);
+
+  /// Memakai kode undangan petugas.
+  ///
+  /// True kalau kode ada, belum dipakai, dan belum kedaluwarsa. Kode yang
+  /// dipakai tidak bisa dipakai akun lain.
+  Future<bool> pakaiKodeUndangan({required String kode, required String userId});
+
+  /// Notifikasi dalam aplikasi milik pengguna, terbaru di awal.
+  Future<List<Notifikasi>> daftarNotifikasi(String userId);
 }
 
 /// Laporan baru ditolak karena ada laporan lain yang terlalu dekat.

@@ -166,3 +166,22 @@ class InviteCode {
   final String? dipakaiOleh;
   final DateTime? dipakaiPada;
 }
+
+/// Notifikasi dalam aplikasi untuk pengguna.
+class Notifikasi {
+  const Notifikasi({
+    required this.id,
+    required this.judul,
+    required this.pesan,
+    required this.waktu,
+    this.dibaca = false,
+  });
+
+  final String id;
+  final String judul;
+  final String pesan;
+  final DateTime waktu;
+
+  /// True kalau notifikasi sudah dibaca pengguna.
+  final bool dibaca;
+}

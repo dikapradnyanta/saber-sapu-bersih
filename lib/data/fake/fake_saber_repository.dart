@@ -1,4 +1,6 @@
-﻿import '../../domain/duplicate.dart';
+﻿import '../../core/formatters.dart';
+import '../../domain/duplicate.dart';
+import '../../domain/invite_code.dart';
 import '../../domain/points.dart';
 import '../../domain/report_status.dart';
 import '../models.dart';
@@ -22,6 +24,8 @@ class FakeSaberRepository implements SaberRepository {
   final List<Profile> _profiles = [];
   final List<Report> _reports = [];
   final List<ReportStatusLog> _logs = [];
+  final List<PetugasApplication> _pengajuan = [];
+  final List<InviteCode> _kodeUndangan = [];
   int _counter = 0;
 
   /// Nomor urut laporan, dipakai sebagai nomor tiket (#SBR-0482).
@@ -139,6 +143,112 @@ class FakeSaberRepository implements SaberRepository {
   Future<List<ReportStatusLog>> statusLog(String laporanId) async =>
       List.unmodifiable(_logs.where((ReportStatusLog l) => l.laporanId == laporanId));
 
+  @override
+  Future<PetugasApplication> ajukanPetugas({
+    required String userId,
+    required String namaLengkap,
+    required String instansi,
+    required String noHp,
+    required String noIdentitas,
+    required String alasan,
+    String? dokumenUrl,
+  }) async {
+    final PetugasApplication pengajuan = PetugasApplication(
+      id: 'pengajuan-${++_counter}',
+      userId: userId,
+      namaLengkap: namaLengkap,
+      instansi: instansi,
+      noHp: noHp,
+      noIdentitas: noIdentitas,
+      alasan: alasan,
+      status: PengajuanStatus.menunggu,
+      dibuatPada: _clock(),
+      dokumenUrl: dokumenUrl,
+    );
+    _pengajuan.add(pengajuan);
+    return pengajuan;
+  }
+
+  @override
+  Future<PetugasApplication?> pengajuanPetugas(String userId) async {
+    final List<PetugasApplication> milik = _pengajuan
+        .where((PetugasApplication p) => p.userId == userId)
+        .toList()
+      ..sort((PetugasApplication a, PetugasApplication b) =>
+          b.dibuatPada.compareTo(a.dibuatPada));
+    return milik.isEmpty ? null : milik.first;
+  }
+
+  @override
+  Future<bool> pakaiKodeUndangan({
+    required String kode,
+    required String userId,
+  }) async {
+    final String kunci = kode.trim().toUpperCase();
+    final int index = _kodeUndangan.indexWhere((InviteCode k) => k.kode == kunci);
+    if (index < 0) return false;
+
+    final InviteCode kodeUndangan = _kodeUndangan[index];
+    if (!isKodeUndanganBisaDipakai(
+      kedaluwarsaPada: kodeUndangan.kedaluwarsaPada,
+      dipakaiPada: kodeUndangan.dipakaiPada,
+      now: _clock(),
+    )) {
+      return false;
+    }
+
+    _kodeUndangan[index] = InviteCode(
+      kode: kodeUndangan.kode,
+      dibuatOleh: kodeUndangan.dibuatOleh,
+      kedaluwarsaPada: kodeUndangan.kedaluwarsaPada,
+      dipakaiOleh: userId,
+      dipakaiPada: _clock(),
+    );
+
+    // Peran diubah server, jadi perubahan di sini meniru efek fungsi database.
+    final int profilIndex = _profiles.indexWhere((Profile p) => p.id == userId);
+    if (profilIndex >= 0) {
+      _profiles[profilIndex] =
+          _profiles[profilIndex].copyWith(role: UserRole.petugas);
+    }
+    return true;
+  }
+
+  @override
+  Future<List<Notifikasi>> daftarNotifikasi(String userId) async {
+    final List<Notifikasi> hasil = [];
+
+    final PetugasApplication? pengajuan = await pengajuanPetugas(userId);
+    if (pengajuan != null) {
+      hasil.add(
+        Notifikasi(
+          id: 'notif-pengajuan-${pengajuan.id}',
+          judul: 'Pengajuan sebagai petugas',
+          pesan: 'Status pengajuanmu: ${pengajuanStatusLabels[pengajuan.status]!}',
+          waktu: pengajuan.dibuatPada,
+        ),
+      );
+    }
+
+    for (final Report laporan in _reports.where((Report r) => r.pelaporId == userId)) {
+      for (final ReportStatusLog log in _logs.where(
+        (ReportStatusLog l) => l.laporanId == laporan.id,
+      )) {
+        hasil.add(
+          Notifikasi(
+            id: 'notif-log-${log.id}',
+            judul: 'Laporan ${nomorTiket(laporan.id)}',
+            pesan: 'Status laporan berubah ke ${reportStatusLabels[log.keStatus]}',
+            waktu: log.waktu,
+          ),
+        );
+      }
+    }
+
+    hasil.sort((Notifikasi a, Notifikasi b) => b.waktu.compareTo(a.waktu));
+    return List.unmodifiable(hasil);
+  }
+
   /// Data contoh untuk mode demo. Tidak pernah menyentuh backend.
   void _isiDataDemo() {
     final DateTime now = _clock();
@@ -148,6 +258,34 @@ class FakeSaberRepository implements SaberRepository {
       Profile(id: 'warga-2', nama: 'Ni Ketut', role: UserRole.warga, poin: 10),
       Profile(id: 'petugas-1', nama: 'Made Wirawan', role: UserRole.petugas),
     ]);
+
+    // Satu kode undangan yang masih berlaku dan satu yang sudah kedaluwarsa.
+    _kodeUndangan.addAll([
+      InviteCode(
+        kode: 'SB2026',
+        dibuatOleh: 'admin-1',
+        kedaluwarsaPada: now.add(masaBerlakuKodeUndangan),
+      ),
+      InviteCode(
+        kode: 'SB2025',
+        dibuatOleh: 'admin-1',
+        kedaluwarsaPada: now.subtract(const Duration(days: 1)),
+      ),
+    ]);
+
+    _pengajuan.add(
+      PetugasApplication(
+        id: 'pengajuan-demo',
+        userId: 'warga-1',
+        namaLengkap: 'Putu Ayu',
+        instansi: 'Dinas Kebersihan dan Pertamanan',
+        noHp: '081234567890',
+        noIdentitas: '1234567890',
+        alasan: 'Terdaftar sebagai petugas lapangan sejak tahun lalu.',
+        status: PengajuanStatus.menunggu,
+        dibuatPada: now.subtract(const Duration(hours: 6)),
+      ),
+    );
 
     _reports.addAll([
       Report(

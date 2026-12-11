@@ -25,7 +25,9 @@ class BerandaWargaPage extends StatelessWidget {
           final List<Report> laporan = snapshot.data ?? const <Report>[];
           return Column(
             children: [
-              const _HeaderLokasi(),
+              _HeaderLokasi(
+                onNotifikasi: () => Navigator.of(context).pushNamed('/notifikasi'),
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
@@ -102,7 +104,9 @@ class BerandaWargaPage extends StatelessWidget {
 
 /// Kepala beranda: lokasi aktif dan tombol notifikasi.
 class _HeaderLokasi extends StatelessWidget {
-  const _HeaderLokasi();
+  const _HeaderLokasi({required this.onNotifikasi});
+
+  final VoidCallback onNotifikasi;
 
   @override
   Widget build(BuildContext context) {
@@ -152,9 +156,9 @@ class _HeaderLokasi extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SaberHeaderIconButton(
+                SaberHeaderIconButton(
                   ikon: Icons.notifications_none,
-                  onPressed: _coba,
+                  onPressed: onNotifikasi,
                 ),
               ],
             ),
@@ -163,8 +167,6 @@ class _HeaderLokasi extends StatelessWidget {
       ),
     );
   }
-
-  static void _coba() {}
 }
 
 /// Judul seksi dengan aksi di kanan.

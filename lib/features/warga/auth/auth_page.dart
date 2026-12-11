@@ -191,7 +191,8 @@ class _AuthPageState extends State<AuthPage> {
                           ],
                         ),
                         TextButton(
-                          onPressed: () => _tampilkan('Kode undangan petugas belum terhubung.'),
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed('/kode-undangan'),
                           child: Text(
                             'Gunakan kode undangan petugas',
                             style: SaberTypography.labelSm.copyWith(
