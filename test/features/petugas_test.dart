@@ -120,5 +120,18 @@ void main() {
       expect(find.text('Laporan #SBR-0479 selesai'), findsOneWidget);
       expect(find.text('Hari ini'), findsOneWidget);
     });
+
+    testWidgets('tandai dibaca tidak melempar error', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        bungkus(repo: build(demo: true), anak: const NotifikasiPage()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tandai dibaca'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('0 belum dibaca'), findsOneWidget);
+    });
   });
 }

@@ -26,7 +26,9 @@ class _NotifikasiPageState extends State<NotifikasiPage> {
   Future<void> _tandaiDibaca() async {
     await SaberScope.of(context).tandaiNotifikasiDibaca('warga-1');
     if (!mounted) return;
-    setState(() => _daftar = _muat());
+    setState(() {
+      _daftar = _muat();
+    });
   }
 
   @override
