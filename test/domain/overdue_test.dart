@@ -57,5 +57,28 @@ void main() {
         isTrue,
       );
     });
+
+    test('perbandingan konsisten lintas zona waktu (UTC vs lokal)', () {
+      final DateTime dibuatUtc = DateTime.utc(2026, 12, 10, 4, 0);
+      final DateTime tepat48JamUtc = DateTime.utc(2026, 12, 12, 4, 0);
+      final DateTime kurangSatuMenitUtc = DateTime.utc(2026, 12, 12, 3, 59);
+
+      expect(
+        isOverdue(
+          dibuatPada: dibuatUtc.toLocal(),
+          now: tepat48JamUtc,
+          status: ReportStatus.dilaporkan,
+        ),
+        isTrue,
+      );
+      expect(
+        isOverdue(
+          dibuatPada: dibuatUtc.toLocal(),
+          now: kurangSatuMenitUtc,
+          status: ReportStatus.dilaporkan,
+        ),
+        isFalse,
+      );
+    });
   });
 }
