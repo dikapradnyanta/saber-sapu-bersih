@@ -31,7 +31,11 @@ abstract interface class SaberRepository {
     double? aiSkor,
   });
 
-  Future<Report> ubahStatus(String laporanId, ReportStatus status);
+  Future<Report> ubahStatus(
+    String laporanId,
+    ReportStatus status, {
+    String? catatan,
+  });
 
   Future<List<ReportStatusLog>> statusLog(String laporanId);
 
