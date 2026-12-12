@@ -13,5 +13,5 @@ bool isOverdue({
   Duration batas = batasTerlambat,
 }) {
   if (isTerminalStatus(status)) return false;
-  return now.difference(dibuatPada) >= batas;
+  return now.toUtc().difference(dibuatPada.toUtc()) >= batas;
 }
