@@ -88,12 +88,26 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
 
   bool get _adalahPetugas => widget.peranPengguna == UserRole.petugas;
 
-  bool get _bisaVerifikasi =>
-      _adalahPetugas &&
-      canTransition(_laporan.status, ReportStatus.diverifikasi);
+  /// Status progres berikutnya (selain Ditolak) yang diizinkan oleh [canTransition].
+  ReportStatus? get _statusBerikutnya {
+    for (final ReportStatus kandidat in nextStatuses(_laporan.status)) {
+      if (kandidat != ReportStatus.ditolak &&
+          canTransition(_laporan.status, kandidat)) {
+        return kandidat;
+      }
+    }
+    return null;
+  }
 
   bool get _bisaTolak =>
       _adalahPetugas && canTransition(_laporan.status, ReportStatus.ditolak);
+
+  String _labelTombolStatus(ReportStatus tujuan) => switch (tujuan) {
+    ReportStatus.diverifikasi => 'Verifikasi',
+    ReportStatus.diangkut => 'Tandai Diangkut',
+    ReportStatus.selesai => 'Tandai Selesai',
+    ReportStatus.dilaporkan || ReportStatus.ditolak => statusLabel(tujuan),
+  };
 
   Future<void> _ubahStatus(ReportStatus tujuan, {String? catatan}) async {
     if (!canTransition(_laporan.status, tujuan)) {
@@ -344,7 +358,7 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                 ],
               ),
             ),
-            if (_bisaVerifikasi || _bisaTolak)
+            if (_adalahPetugas && (_statusBerikutnya != null || _bisaTolak))
               SafeArea(
                 top: false,
                 child: Container(
@@ -363,7 +377,8 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                       if (_bisaTolak)
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: _sedangMemprosesAksi ? null : _konfirmasiTolak,
+                            onPressed:
+                                _sedangMemprosesAksi ? null : _konfirmasiTolak,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: SaberColors.statusTerlambat,
                               side: const BorderSide(
@@ -374,17 +389,17 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                             child: const Text('Tolak'),
                           ),
                         ),
-                      if (_bisaTolak && _bisaVerifikasi)
+                      if (_bisaTolak && _statusBerikutnya != null)
                         const SizedBox(width: SaberSpacing.md),
-                      if (_bisaVerifikasi)
+                      if (_statusBerikutnya != null)
                         Expanded(
                           child: SaberPrimaryButton(
                             label: _sedangMemprosesAksi
                                 ? 'Memproses...'
-                                : 'Verifikasi',
+                                : _labelTombolStatus(_statusBerikutnya!),
                             onPressed: _sedangMemprosesAksi
                                 ? null
-                                : () => _ubahStatus(ReportStatus.diverifikasi),
+                                : () => _ubahStatus(_statusBerikutnya!),
                           ),
                         ),
                     ],

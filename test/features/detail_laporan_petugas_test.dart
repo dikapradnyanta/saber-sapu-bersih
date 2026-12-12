@@ -191,4 +191,51 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'Petugas dapat mengubah status berurutan sampai Selesai tanpa loncat',
+    (WidgetTester tester) async {
+      final FakeSaberRepository repo = FakeSaberRepository(demo: true);
+      final List<Report> semua = await repo.daftarLaporan();
+      final Report target = semua.firstWhere(
+        (Report r) => r.status == ReportStatus.dilaporkan,
+      );
+
+      await tester.pumpWidget(
+        bungkus(
+          repo: repo,
+          anak: DetailLaporanPetugasPage(
+            laporan: target,
+            peranPengguna: UserRole.petugas,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Dari Dilaporkan hanya boleh Verifikasi / Tolak (bukan Tandai Diangkut).
+      expect(find.text('Verifikasi'), findsOneWidget);
+      expect(find.text('Tandai Diangkut'), findsNothing);
+      expect(find.text('Tandai Selesai'), findsNothing);
+
+      await tester.tap(find.text('Verifikasi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tandai Diangkut'), findsOneWidget);
+      expect(find.text('Tandai Selesai'), findsNothing);
+
+      await tester.tap(find.text('Tandai Diangkut'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tandai Selesai'), findsOneWidget);
+
+      await tester.tap(find.text('Tandai Selesai'));
+      await tester.pumpAndSettle();
+
+      // Status akhir: tidak ada lagi tombol aksi.
+      expect(find.text('Verifikasi'), findsNothing);
+      expect(find.text('Tandai Diangkut'), findsNothing);
+      expect(find.text('Tandai Selesai'), findsNothing);
+      expect(find.text('Tolak'), findsNothing);
+    },
+  );
 }
