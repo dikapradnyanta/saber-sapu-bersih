@@ -166,10 +166,10 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
   }
 
   Future<void> _konfirmasiTolak() async {
-    final TextEditingController controller = TextEditingController();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    String alasan = '';
 
-    final String? alasan = await showDialog<String>(
+    final String? hasil = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
@@ -189,9 +189,9 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                 ),
                 const SizedBox(height: SaberSpacing.md),
                 TextFormField(
-                  controller: controller,
                   maxLines: 3,
                   autofocus: true,
+                  onChanged: (String value) => alasan = value,
                   decoration: const InputDecoration(
                     hintText: 'Contoh: Foto bukan sampah liar / lokasi tidak jelas',
                   ),
@@ -217,7 +217,7 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
               ),
               onPressed: () {
                 if (formKey.currentState?.validate() == true) {
-                  Navigator.of(dialogContext).pop(controller.text.trim());
+                  Navigator.of(dialogContext).pop(alasan.trim());
                 }
               },
               child: const Text('Tolak'),
@@ -227,10 +227,8 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
       },
     );
 
-    controller.dispose();
-
-    if (alasan != null && alasan.isNotEmpty) {
-      await _ubahStatus(ReportStatus.ditolak, catatan: alasan);
+    if (hasil != null && hasil.isNotEmpty) {
+      await _ubahStatus(ReportStatus.ditolak, catatan: hasil);
     }
   }
 
@@ -261,6 +259,56 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
       },
       child: Scaffold(
         backgroundColor: SaberColors.surface,
+        bottomNavigationBar:
+            _adalahPetugas && (_statusBerikutnya != null || _bisaTolak)
+            ? SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(
+                    SaberSpacing.pageMargin,
+                    SaberSpacing.md,
+                    SaberSpacing.pageMargin,
+                    SaberSpacing.lg,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: SaberColors.surface,
+                    border: Border(top: BorderSide(color: SaberColors.border)),
+                  ),
+                  child: Row(
+                    children: [
+                      if (_bisaTolak)
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed:
+                                _sedangMemprosesAksi ? null : _konfirmasiTolak,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: SaberColors.statusTerlambat,
+                              side: const BorderSide(
+                                color: SaberColors.statusTerlambat,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: const Text('Tolak'),
+                          ),
+                        ),
+                      if (_bisaTolak && _statusBerikutnya != null)
+                        const SizedBox(width: SaberSpacing.md),
+                      if (_statusBerikutnya != null)
+                        Expanded(
+                          child: SaberPrimaryButton(
+                            label: _sedangMemprosesAksi
+                                ? 'Memproses...'
+                                : _labelTombolStatus(_statusBerikutnya!),
+                            onPressed: _sedangMemprosesAksi
+                                ? null
+                                : () => _ubahStatus(_statusBerikutnya!),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              )
+            : null,
         body: Column(
           children: [
             SaberPageHeader(
@@ -273,14 +321,16 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
               ),
             ),
             Expanded(
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   SaberSpacing.pageMargin,
                   SaberSpacing.lg,
                   SaberSpacing.pageMargin,
                   SaberSpacing.xl,
                 ),
-                children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   _FotoLaporanCard(fotoUrl: _laporan.fotoUrl),
                   const SizedBox(height: SaberSpacing.lg),
                   Row(
@@ -355,57 +405,10 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                     riwayat: _riwayatStatus,
                     onCobaLagi: _muatInfoTambahan,
                   ),
-                ],
-              ),
-            ),
-            if (_adalahPetugas && (_statusBerikutnya != null || _bisaTolak))
-              SafeArea(
-                top: false,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(
-                    SaberSpacing.pageMargin,
-                    SaberSpacing.md,
-                    SaberSpacing.pageMargin,
-                    SaberSpacing.lg,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: SaberColors.surface,
-                    border: Border(top: BorderSide(color: SaberColors.border)),
-                  ),
-                  child: Row(
-                    children: [
-                      if (_bisaTolak)
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed:
-                                _sedangMemprosesAksi ? null : _konfirmasiTolak,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: SaberColors.statusTerlambat,
-                              side: const BorderSide(
-                                color: SaberColors.statusTerlambat,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Text('Tolak'),
-                          ),
-                        ),
-                      if (_bisaTolak && _statusBerikutnya != null)
-                        const SizedBox(width: SaberSpacing.md),
-                      if (_statusBerikutnya != null)
-                        Expanded(
-                          child: SaberPrimaryButton(
-                            label: _sedangMemprosesAksi
-                                ? 'Memproses...'
-                                : _labelTombolStatus(_statusBerikutnya!),
-                            onPressed: _sedangMemprosesAksi
-                                ? null
-                                : () => _ubahStatus(_statusBerikutnya!),
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
+            ),
           ],
         ),
       ),
