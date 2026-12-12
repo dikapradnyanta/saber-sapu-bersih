@@ -43,5 +43,6 @@ Tidak ada. Kolom `ai_label` dan `ai_skor` sudah ada di rancangan tabel
 - Daftar kata kunci label sampah masih sementara. Perlu dikalibrasi dengan
   10-15 foto sampel (sampah, bukan sampah, buram) sebelum dipakai serius.
 - ML Kit hanya jalan di Android dan iOS, bukan web.
-- Saran belum tampil di panel petugas karena itu bagian Krysna. Data `ai_label`
-  dan `ai_skor` sudah tersimpan di laporan, jadi panelnya tinggal membacanya.
+- Saran sudah tampil di panel petugas lewat `AiSaranCard` pada detail laporan
+  petugas (T39). Kartu memakai kesimpulan yang sama dengan `lib/domain/ai_saran.dart`,
+  jadi tinggal baca `ai_label` dan `ai_skor` dari laporan.
