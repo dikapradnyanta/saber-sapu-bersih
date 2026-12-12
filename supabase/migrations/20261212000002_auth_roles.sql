@@ -22,8 +22,5 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Isi profil untuk akun yang sudah ada sebelum trigger dipasang
-insert into
-    public.profiles (id, nama)
-select u.id, split_part (coalesce(u.email, ''), '@', 1)
-from auth.users u on conflict (id) do nothing;
+-- Akun baru otomatis dibuatkan profil lewat trigger on_auth_user_created.
+-- Jika ada akun lama sebelum trigger dipasang, isi manual di SQL Editor (bukan di migrasi).

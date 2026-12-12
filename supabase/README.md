@@ -16,6 +16,12 @@ T28 (akun admin): Authentication > Users > Add user (email dan sandi admin, cent
    update public.profiles set role = 'admin'
    where id = (select id from auth.users where email = 'EMAIL_ADMIN');
    ```
+Kode demo `SB2026` dibuat manual lewat SQL Editor (tidak dimasukkan ke folder `migrations/`):
+```sql
+insert into public.invite_codes (kode, berlaku_sampai)
+values ('SB2026', now() + interval '30 days')
+on conflict (kode) do nothing;
+```
 Hapus kode demo `SB2026` setelah demo: `delete from public.invite_codes where kode = 'SB2026';`
 Kontrak untuk Dika dan Krysna
 Path foto: `{user_id}/{nama_file}.jpg` di bucket `laporan`, simpan path itu di `reports.foto_path`. Bucket privat, tampilkan dengan `createSignedUrl`.

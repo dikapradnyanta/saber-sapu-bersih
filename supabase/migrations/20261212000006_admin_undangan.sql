@@ -240,10 +240,4 @@ end if;
 
 end $$;
 
--- ---------- kode demo untuk T30 (sekali pakai) -- HAPUS setelah demo ----------
-insert into
-    public.invite_codes (kode, berlaku_sampai)
-values (
-        'SB2026',
-        now() + interval '30 days'
-    ) on conflict (kode) do nothing;
+-- Kode undangan demo tidak disimpan di migrasi; buat dan hapus manual lewat SQL Editor (lihat supabase/README.md).
