@@ -1,4 +1,4 @@
-﻿import '../../core/formatters.dart';
+import '../../core/formatters.dart';
 import '../../domain/duplicate.dart';
 import '../../domain/invite_code.dart';
 import '../../domain/points.dart';
@@ -97,7 +97,11 @@ class FakeSaberRepository implements SaberRepository {
   }
 
   @override
-  Future<Report> ubahStatus(String laporanId, ReportStatus status) async {
+  Future<Report> ubahStatus(
+    String laporanId,
+    ReportStatus status, {
+    String? catatan,
+  }) async {
     final int index = _reports.indexWhere((Report r) => r.id == laporanId);
     if (index < 0) {
       throw StateError('Laporan $laporanId tidak ditemukan');
