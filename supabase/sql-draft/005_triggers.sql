@@ -6,7 +6,8 @@
 -- =====================================================================
 
 -- ---------- T16: tolak laporan duplikat (radius 50 m, 24 jam) ----------
--- ASUMSI: laporan berstatus Ditolak tidak dihitung sebagai pembanding.
+-- Semua status (termasuk Ditolak & Selesai) ikut dihitung sebagai pembanding,
+-- sama dengan aturan di Dart (lib/domain/duplicate.dart).
 create or replace function public.trg_cek_duplikat() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -19,8 +20,7 @@ begin
   select r.id, public.haversine_m(new.latitude, new.longitude, r.latitude, r.longitude)
     into v_id, v_jarak
   from public.reports r
-  where r.status <> 'Ditolak'
-    and r.dibuat_pada between new.dibuat_pada - interval '24 hours' and new.dibuat_pada
+  where r.dibuat_pada between new.dibuat_pada - interval '24 hours' and new.dibuat_pada
     and public.haversine_m(new.latitude, new.longitude, r.latitude, r.longitude) <= 50
   order by 2
   limit 1;
@@ -46,6 +46,9 @@ begin
     if not exists (select 1 from public.status_transisi where dari = old.status and ke = new.status) then
       raise exception 'Transisi status tidak valid: % -> %', old.status, new.status
         using errcode = 'SB002';
+    end if;
+    if new.status = 'Selesai' then
+      new.selesai_pada := now();
     end if;
   end if;
   new.diperbarui_pada := now();

@@ -32,6 +32,8 @@ grant
 insert (
         foto_path,
         keterangan,
+        alamat,
+        jenis_sampah,
         latitude,
         longitude,
         akurasi_m,

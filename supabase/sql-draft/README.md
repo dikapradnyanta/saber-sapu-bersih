@@ -19,15 +19,15 @@ T28 (akun admin): Authentication > Users > Add user (email dan sandi admin, cent
 Hapus kode demo `SB2026` setelah demo: `delete from public.invite_codes where kode = 'SB2026';`
 Kontrak untuk Dika dan Krysna
 Path foto: `{user_id}/{nama_file}.jpg` di bucket `laporan`, simpan path itu di `reports.foto_path`. Bucket privat, tampilkan dengan `createSignedUrl`.
-Insert laporan cukup kirim: `foto_path, keterangan, latitude, longitude, akurasi_m, ai_label, ai_skor`. `pelapor_id`, `status`, `dibuat_pada` diisi server.
+Insert laporan cukup kirim: `foto_path, keterangan, latitude, longitude` (serta kolom opsional yang boleh dikirim: `alamat, jenis_sampah, akurasi_m, ai_label, ai_skor`). `pelapor_id`, `status`, `dibuat_pada`, `selesai_pada` diisi server.
 Ubah status (petugas): `update reports set status = ...`. Hanya kolom `status` yang bisa diubah dari app.
 Kode error (`error.code`): `SB001` duplikat, `SB002` loncat status, `SB011` kode tidak valid, `SB012` kode sudah dipakai, `SB013` kode kedaluwarsa, `SB014` akun bukan warga, `SB020` bukan admin, `SB021` pengajuan sudah diproses.
 Terlambat: baca dari view `laporan_dengan_status` (kolom `terlambat`), tidak disimpan di tabel.
 RPC: `pakai_kode_undangan(p_kode)`, `buat_kode_undangan(p_berlaku_jam)`, `setujui_pengajuan(p_id, p_catatan)`, `tolak_pengajuan(p_id, p_catatan)`.
 View: `papan_peringkat` (T26), `ringkasan_admin` (T33, hanya admin yang dapat baris).
 Realtime: `petugas_applications` sudah masuk publikasi realtime (T32).
-Asumsi yang perlu dikonfirmasi (ubah di SQL bila beda dengan Dart)
+Aturan yang sudah diselaraskan dengan Dart
 Nama status: `Dilaporkan, Diverifikasi, Diangkut, Selesai, Ditolak`.
-Transisi yang diizinkan (tabel `status_transisi`): Dilaporkan→Diverifikasi/Ditolak, Diverifikasi→Diangkut, Diangkut→Selesai. Samakan dengan `canTransition`.
-Laporan Ditolak tidak dihitung sebagai pembanding duplikat; Ditolak dan Selesai tidak ditandai Terlambat.
-"Kontributor" = pengguna yang pernah mengirim ≥ 1 laporan.
+Transisi yang diizinkan (tabel `status_transisi`): Dilaporkan→Diverifikasi/Ditolak, Diverifikasi→Diangkut/Ditolak, Diangkut→Selesai/Ditolak (sama dengan `canTransition` di Dart).
+Semua status (termasuk `Ditolak` dan `Selesai`) tetap dihitung sebagai pembanding duplikat (sama dengan `lib/domain/duplicate.dart`); `Ditolak` dan `Selesai` tidak ditandai Terlambat.
+"Kontributor" = pengguna yang pernah mengirim ≥ 1 laporan (asumsi untuk `ringkasan_admin`, ubah bila definisi T04 berbeda).

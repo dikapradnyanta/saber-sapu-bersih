@@ -20,6 +20,15 @@ create table public.reports (
     pelapor_id uuid not null default auth.uid () references public.profiles (id) on delete cascade,
     foto_path text not null, -- path di bucket 'laporan': {user_id}/{nama_file}
     keterangan text,
+    alamat text,
+    jenis_sampah text check (
+        jenis_sampah in (
+            'Rumah Tangga',
+            'Plastik & Kemasan',
+            'Puing Bangunan',
+            'Campuran Liar'
+        )
+    ),
     latitude double precision not null check (latitude between -90 and 90),
     longitude double precision not null check (
         longitude between -180 and 180
@@ -38,7 +47,8 @@ create table public.reports (
     ai_skor double precision check (ai_skor between 0 and 1),
     poin_diberikan boolean not null default false, -- penjaga agar poin hanya sekali
     dibuat_pada timestamptz not null default now(), -- status Terlambat dihitung dari kolom ini
-    diperbarui_pada timestamptz not null default now()
+    diperbarui_pada timestamptz not null default now(),
+    selesai_pada timestamptz -- diisi otomatis oleh trigger saat status menjadi 'Selesai'
 );
 
 create index reports_pelapor_idx on public.reports (pelapor_id);
@@ -60,7 +70,9 @@ insert into
 values ('Dilaporkan', 'Diverifikasi'),
     ('Dilaporkan', 'Ditolak'),
     ('Diverifikasi', 'Diangkut'),
-    ('Diangkut', 'Selesai');
+    ('Diverifikasi', 'Ditolak'),
+    ('Diangkut', 'Selesai'),
+    ('Diangkut', 'Ditolak');
 
 -- ---------- log perubahan status ----------
 create table public.report_status_log (
@@ -97,7 +109,7 @@ language sql immutable as $$
 $$;
 
 -- View untuk app: laporan + kolom terlambat (tetap tunduk pada RLS pemanggil)
-create view public.laporan_dengan_status
+create or replace view public.laporan_dengan_status
 with (security_invoker = true) as
 select r.*, public.hitung_terlambat (r.status, r.dibuat_pada) as terlambat
 from public.reports r;

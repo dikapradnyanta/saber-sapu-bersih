@@ -123,7 +123,7 @@ begin
 end $$;
 
 -- ---------- fungsi: admin membuat kode sekali pakai (T34) ----------
-create or replace function public.buat_kode_undangan(p_berlaku_jam integer default 72) returns text
+create or replace function public.buat_kode_undangan(p_berlaku_jam integer default 168) returns text
 language plpgsql security definer set search_path = public as $$
 declare v_kode text;
 begin

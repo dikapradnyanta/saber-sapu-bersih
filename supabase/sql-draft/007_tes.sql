@@ -46,7 +46,7 @@ end $$;
 
 do $$
 declare
-  v_warga uuid; v_petugas uuid; v_rid uuid; n int; v_poin0 int; v_poin1 int;
+  v_warga uuid; v_petugas uuid; v_rid uuid; v_rid2 uuid; n int; v_poin0 int; v_poin1 int; v_selesai timestamptz;
 begin
   reset role;
   select id into v_warga   from auth.users where email = 'warga@saber.test';
@@ -128,6 +128,43 @@ begin
   select count(*) into n from public.report_status_log where report_id = v_rid;
   if n <> 4 then raise exception 'GAGAL [11] log berisi % baris, seharusnya 4', n; end if;
   raise notice 'LULUS [11] report_status_log mencatat 4 perubahan';
+
+  ---------------- uji tambahan (TAHAP 1b) ----------------
+  -- (d) selesai_pada terisi saat status Selesai
+  select selesai_pada into v_selesai from public.reports where id = v_rid;
+  if v_selesai is null then
+    raise exception 'GAGAL [12] selesai_pada masih null saat status Selesai';
+  end if;
+  raise notice 'LULUS [12] selesai_pada terisi saat Selesai (%)', v_selesai;
+
+  -- (b) Selesai -> status apa pun ditolak dengan SB002
+  perform pg_temp.as_user('petugas@saber.test');
+  begin
+    update public.reports set status = 'Dilaporkan' where id = v_rid;
+    raise exception 'GAGAL [13] Selesai -> Dilaporkan lolos';
+  exception when sqlstate 'SB002' then
+    raise notice 'LULUS [13] Selesai -> status lain ditolak (SB002)';
+  end;
+
+  -- (a) Diverifikasi -> Ditolak diizinkan
+  perform pg_temp.as_user('warga@saber.test');
+  insert into public.reports (foto_path, latitude, longitude)
+  values ('t/tolak.jpg', -41.0, -141.0) returning id into v_rid2;
+
+  perform pg_temp.as_user('petugas@saber.test');
+  update public.reports set status = 'Diverifikasi' where id = v_rid2;
+  update public.reports set status = 'Ditolak'      where id = v_rid2;
+  raise notice 'LULUS [14] Diverifikasi -> Ditolak diizinkan';
+
+  -- (c) laporan berstatus Ditolak tetap dihitung sebagai pembanding duplikat
+  perform pg_temp.as_user('warga@saber.test');
+  begin
+    insert into public.reports (foto_path, latitude, longitude)
+    values ('t/dup_ditolak.jpg', -41.0002, -141.0);
+    raise exception 'GAGAL [15] duplikat terhadap laporan Ditolak lolos';
+  exception when sqlstate 'SB001' then
+    raise notice 'LULUS [15] laporan Ditolak tetap dihitung sebagai pembanding duplikat (SB001)';
+  end;
 end $$;
 
 rollback;
