@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme.dart';
-import '../../domain/ai_saran.dart';
+import '../../../core/theme.dart';
+import '../../../domain/ai_saran.dart';
 
-/// Komponen penampil Saran AI pada Detail Laporan Petugas (T39).
-/// Hanya bersifat informatif/saran, tidak mengubah status atau poin secara otomatis.
+/// Komponen penampil saran AI pada detail laporan petugas (T39).
+///
+/// Hanya informatif: status dan poin tetap ditentukan aturan pasti.
 class AiSaranCard extends StatelessWidget {
   const AiSaranCard({
     super.key,
@@ -17,61 +18,60 @@ class AiSaranCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AiSaranStatus? saran = hitungSaranAi(aiLabel: aiLabel, aiSkor: aiSkor);
+    final VerdictAi? saran = (aiLabel == null || aiSkor == null)
+        ? null
+        : verdictDariLabel([aiLabel!], aiSkor!);
 
-    if (saran == null || aiLabel == null) {
+    if (saran == null) {
       return Container(
         padding: const EdgeInsets.all(SaberSpacing.md),
         decoration: BoxDecoration(
-          color: SaberColors.surfaceMuted,
+          color: SaberColors.surfaceContainer,
           borderRadius: BorderRadius.circular(SaberRadius.md),
           border: Border.all(color: SaberColors.border),
         ),
-        child: Row(
-          children: const [
+        child: const Row(
+          children: [
             Icon(Icons.smart_toy_outlined, color: SaberColors.textSecondary),
             SizedBox(width: SaberSpacing.md),
             Text(
               'Tidak ada saran AI',
-              style: TextStyle(color: SaberColors.textSecondary, fontStyle: FontStyle.italic),
+              style: TextStyle(
+                color: SaberColors.textSecondary,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ],
         ),
       );
     }
 
-    Color badgeColor;
-    IconData badgeIcon;
-    switch (saran) {
-      case AiSaranStatus.ya:
-        badgeColor = Colors.green;
-        badgeIcon = Icons.check_circle_outline;
-        break;
-      case AiSaranStatus.ragu:
-        badgeColor = Colors.orange;
-        badgeIcon = Icons.help_outline;
-        break;
-      case AiSaranStatus.tidak:
-        badgeColor = Colors.red;
-        badgeIcon = Icons.highlight_off;
-        break;
-    }
+    final Color warnaBadge = switch (saran) {
+      VerdictAi.ya => SaberColors.statusSelesai,
+      VerdictAi.ragu => SaberColors.statusDiangkut,
+      VerdictAi.tidak => SaberColors.textSecondary,
+    };
+    final IconData ikonBadge = switch (saran) {
+      VerdictAi.ya => Icons.check_circle_outline,
+      VerdictAi.ragu => Icons.help_outline,
+      VerdictAi.tidak => Icons.highlight_off,
+    };
 
     final int skorPersen = ((aiSkor ?? 0) * 100).round();
 
     return Container(
       padding: const EdgeInsets.all(SaberSpacing.md),
       decoration: BoxDecoration(
-        color: badgeColor.withOpacity(0.06),
+        color: warnaBadge.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(SaberRadius.md),
-        border: Border.all(color: badgeColor.withOpacity(0.3)),
+        border: Border.all(color: warnaBadge.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(badgeIcon, color: badgeColor, size: 20),
+              Icon(ikonBadge, color: warnaBadge, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Saran Analisis AI',
@@ -81,25 +81,33 @@ class AiSaranCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: badgeColor,
+                  color: warnaBadge,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   '$skorPersen%',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'Label: $aiLabel • Saran: ${formatSaranAiLabel(saran)}',
+            'Label: $aiLabel • Saran: ${verdictAiLabels[saran]}',
             style: const TextStyle(fontSize: 13, color: SaberColors.textPrimary),
           ),
           const SizedBox(height: 4),
           const Text(
-            'Catatan: Keputusan verifikasi tetap di tangan petugas.',
-            style: TextStyle(fontSize: 11, color: SaberColors.textSecondary, fontStyle: FontStyle.italic),
+            'Catatan: keputusan verifikasi tetap di tangan petugas.',
+            style: TextStyle(
+              fontSize: 11,
+              color: SaberColors.textSecondary,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
       ),

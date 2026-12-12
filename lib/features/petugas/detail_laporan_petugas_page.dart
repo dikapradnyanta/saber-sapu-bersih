@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../data/repository_scope.dart';
 import '../../domain/report_status.dart';
+import 'widgets/ai_saran_card.dart';
 
 /// Halaman detail laporan untuk panel petugas (T20).
 ///
@@ -332,6 +333,11 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                   _FotoLaporanCard(fotoUrl: _laporan.fotoUrl),
+                  const SizedBox(height: SaberSpacing.lg),
+                  AiSaranCard(
+                    aiLabel: _laporan.aiLabel,
+                    aiSkor: _laporan.aiSkor,
+                  ),
                   const SizedBox(height: SaberSpacing.lg),
                   Row(
                     children: [

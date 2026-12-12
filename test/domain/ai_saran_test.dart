@@ -1,27 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber_sapu_bersih/domain/ai_saran.dart';
+import 'package:saber/domain/ai_saran.dart';
 
 void main() {
-  group('T39 - Pemetaan Saran AI', () {
-    test('mengembalikan null bila label atau skor kosong/null', () {
-      expect(hitungSaranAi(aiLabel: null, aiSkor: 0.8), isNull);
-      expect(hitungSaranAi(aiLabel: '', aiSkor: 0.8), isNull);
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: null), isNull);
+  group('verdict AI', () {
+    test('label sampah dengan skor tinggi berarti ya', () {
+      expect(verdictDariLabel(['Trash can', 'Plastic bottle'], 0.92), VerdictAi.ya);
     });
 
-    test('mengembalikan Ya bila skor >= 0.7', () {
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: 0.7), AiSaranStatus.ya);
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: 0.95), AiSaranStatus.ya);
+    test('label sampah dengan skor rendah berarti ragu', () {
+      expect(verdictDariLabel(['Plastic bag'], 0.55), VerdictAi.ragu);
     });
 
-    test('mengembalikan Ragu bila 0.4 <= skor < 0.7', () {
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: 0.4), AiSaranStatus.ragu);
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: 0.69), AiSaranStatus.ragu);
+    test('label yang tidak menunjuk sampah berarti tidak', () {
+      expect(verdictDariLabel(['Sneaker', 'Human face'], 0.99), VerdictAi.tidak);
     });
 
-    test('mengembalikan Tidak bila skor < 0.4', () {
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: 0.39), AiSaranStatus.tidak);
-      expect(hitungSaranAi(aiLabel: 'sampah', aiSkor: 0.1), AiSaranStatus.tidak);
+    test('tanpa label berarti tidak', () {
+      expect(verdictDariLabel([], 0), VerdictAi.tidak);
+    });
+
+    test('kata kunci harus utuh, bukan potongan kata', () {
+      expect(labelMenunjukSampah('Scanned document'), isFalse);
+      expect(labelMenunjukSampah('Tin can'), isTrue);
     });
   });
 }
