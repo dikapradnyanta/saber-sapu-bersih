@@ -150,6 +150,24 @@ class PetugasApplication {
   final DateTime? diprosesPada;
 }
 
+/// Ringkasan angka untuk dashboard admin.
+class RingkasanAdmin {
+  const RingkasanAdmin({
+    required this.jumlahPetugas,
+    required this.jumlahKontributor,
+    required this.pengajuanMenunggu,
+  });
+
+  /// Jumlah profil dengan peran petugas.
+  final int jumlahPetugas;
+
+  /// Jumlah warga yang pernah mengirim minimal satu laporan.
+  final int jumlahKontributor;
+
+  /// Jumlah pengajuan petugas yang masih menunggu.
+  final int pengajuanMenunggu;
+}
+
 /// Kode undangan petugas: sekali pakai dan punya masa berlaku.
 class InviteCode {
   const InviteCode({

@@ -88,6 +88,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
             : _keterangan.text.trim(),
         alamat: 'Jl. Tukad Yeh Aya No. 42',
         jenisSampah: _jenis,
+        fotoUrl: _foto?.path,
         aiLabel: _saran == null ? null : verdictAiLabels[_saran!.verdict],
         aiSkor: _saran?.skor,
       );

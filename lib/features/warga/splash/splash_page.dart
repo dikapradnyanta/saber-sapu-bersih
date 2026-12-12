@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/app_router.dart';
 import '../../../core/theme.dart';
+import '../../../data/models.dart';
+import '../../../data/repository_scope.dart';
 
 /// Layar pembuka Saber: logo, nama, dan tagline di atas latar hijau tua.
 class SplashPage extends StatefulWidget {
@@ -22,9 +25,13 @@ class _SplashPageState extends State<SplashPage> {
       if (!mounted) return;
       if (widget.onSelesai != null) {
         widget.onSelesai!();
-      } else {
-        Navigator.of(context).pushReplacementNamed('/onboarding');
+        return;
       }
+      // Sesi yang masih hidup langsung ke layar sesuai peran.
+      final Profile? pengguna = SaberScope.of(context).penggunaSaatIni;
+      Navigator.of(context).pushReplacementNamed(
+        pengguna == null ? '/onboarding' : ruteUntukPeran(pengguna.role),
+      );
     });
   }
 

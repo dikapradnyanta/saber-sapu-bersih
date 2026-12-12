@@ -16,10 +16,14 @@ class DaftarLaporanPetugasPage extends StatefulWidget {
   const DaftarLaporanPetugasPage({
     super.key,
     this.onTapLaporan,
+    this.refreshToken = 0,
   });
 
   /// Callback saat kartu laporan ditekan (akan dihubungkan ke layar detail T20).
   final ValueChanged<Report>? onTapLaporan;
+
+  /// Dinaikkan saat status laporan berubah, supaya daftar dimuat ulang.
+  final int refreshToken;
 
   @override
   State<DaftarLaporanPetugasPage> createState() =>
@@ -31,13 +35,15 @@ class _DaftarLaporanPetugasPageState extends State<DaftarLaporanPetugasPage> {
   bool _sedangMemuat = true;
   String? _pesanError;
   List<Report> _laporan = const <Report>[];
+  int _token = -1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final SaberRepository repo = SaberScope.of(context);
-    if (_repo != repo) {
+    if (_repo != repo || _token != widget.refreshToken) {
       _repo = repo;
+      _token = widget.refreshToken;
       _muatLaporan();
     }
   }

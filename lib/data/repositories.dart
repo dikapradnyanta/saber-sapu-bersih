@@ -64,6 +64,43 @@ abstract interface class SaberRepository {
 
   /// Menandai semua notifikasi milik pengguna sebagai sudah dibaca.
   Future<void> tandaiNotifikasiDibaca(String userId);
+
+  /// Profil akun yang sedang masuk, null kalau belum ada sesi.
+  Profile? get penggunaSaatIni;
+
+  /// Masuk dengan email dan kata sandi.
+  ///
+  /// Lempar [AuthException] kalau email atau kata sandi salah.
+  Future<Profile> masuk({required String email, required String sandi});
+
+  /// Membuat akun baru. Peran awal selalu warga.
+  Future<Profile> daftarAkun({
+    required String nama,
+    required String email,
+    required String sandi,
+  });
+
+  /// Mengakhiri sesi.
+  Future<void> keluar();
+
+  /// Semua pengajuan petugas. Hanya admin yang boleh memanggilnya.
+  Future<List<PetugasApplication>> daftarPengajuanPetugas();
+
+  /// Memproses pengajuan petugas: setujui atau tolak dengan catatan admin.
+  Future<void> prosesPengajuanPetugas({
+    required String pengajuanId,
+    required PengajuanStatus status,
+    String? catatanAdmin,
+  });
+
+  /// Semua kode undangan. Hanya admin yang boleh memanggilnya.
+  Future<List<InviteCode>> daftarKodeUndangan();
+
+  /// Membuat kode undangan sekali pakai dan mengembalikan kodenya.
+  Future<String> buatKodeUndangan({required Duration masaBerlaku});
+
+  /// Ringkasan untuk dashboard admin, null kalau bukan admin.
+  Future<RingkasanAdmin?> ringkasanAdmin();
 }
 
 /// Laporan baru ditolak karena ada laporan lain yang terlalu dekat.
@@ -91,4 +128,14 @@ class InvalidStatusTransitionException implements Exception {
   @override
   String toString() =>
       'InvalidStatusTransitionException: $dari ke $ke tidak diizinkan';
+}
+
+/// Gagal masuk atau pendaftaran.
+class AuthException implements Exception {
+  const AuthException(this.pesan);
+
+  final String pesan;
+
+  @override
+  String toString() => 'AuthException: $pesan';
 }

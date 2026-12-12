@@ -24,6 +24,7 @@ class PetaLaporanPetugasPage extends StatefulWidget {
     super.key,
     this.onTapLaporan,
     this.sekarang,
+    this.refreshToken = 0,
   });
 
   /// Callback saat marker laporan ditekan (dihubungkan ke detail laporan T20).
@@ -31,6 +32,9 @@ class PetaLaporanPetugasPage extends StatefulWidget {
 
   /// Opsional untuk pengujian tanda Terlambat yang deterministik.
   final DateTime Function()? sekarang;
+
+  /// Dinaikkan saat status laporan berubah, supaya peta dimuat ulang.
+  final int refreshToken;
 
   @override
   State<PetaLaporanPetugasPage> createState() => _PetaLaporanPetugasPageState();
@@ -41,13 +45,15 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
   bool _sedangMemuat = true;
   String? _pesanError;
   List<Report> _laporanValid = const <Report>[];
+  int _token = -1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final SaberRepository repo = SaberScope.of(context);
-    if (_repo != repo) {
+    if (_repo != repo || _token != widget.refreshToken) {
       _repo = repo;
+      _token = widget.refreshToken;
       _muatLaporan();
     }
   }

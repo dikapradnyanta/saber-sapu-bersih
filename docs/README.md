@@ -5,6 +5,7 @@
 - [Panduan gaya](../design.md) - warna, tipografi, radius, dan jarak.
 - [Tangkapan layar](screenshot/) - tangkapan layar fitur di folder `screenshot/`.
 - [Logo aplikasi](fitur/logo-aplikasi.md) - aset logo, varian warna, dan ikon app.
+- [Stabilisasi fitur](fitur/stabilisasi-fitur.md) - backend terhubung, alur peran, dan admin web.
 
 ## Alur kerja Git
 
