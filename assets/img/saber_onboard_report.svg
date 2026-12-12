@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" fill="none">
+  <!-- Background organic mint blobs & geometric accents -->
+  <path d="M84 252 C56 218 62 152 104 128 C142 106 164 82 214 78 C274 74 334 114 342 174 C349 224 316 252 288 252 Z" fill="#E3F5EC"/>
+  <circle cx="136" cy="112" r="36" fill="#D4F0E3"/>
+  <circle cx="176" cy="58" r="8" fill="#B5E3D0"/>
+  <polygon points="216,74 256,54 260,92" fill="#188C82"/>
+  <polygon points="274,104 306,80 318,118" stroke="#A6DFCD" stroke-width="2.5" fill="none"/>
+  <path d="M134 196 C126 196 122 204 128 212 C133 218 142 222 146 214 C150 206 144 196 134 196 Z" fill="#188C82"/>
+
+  <!-- Ground baseline -->
+  <line x1="48" y1="252" x2="356" y2="252" stroke="#2B342E" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Left tilted smartphone -->
+  <g transform="translate(104 166) rotate(4)">
+    <!-- Side depth -->
+    <rect x="-32" y="-66" width="70" height="128" rx="14" fill="#232B26"/>
+    <!-- Body -->
+    <rect x="-36" y="-68" width="70" height="128" rx="14" fill="#329248" stroke="#232B26" stroke-width="1.8"/>
+    <!-- Screen -->
+    <rect x="-29" y="-56" width="56" height="102" rx="7" fill="#FFFFFF" stroke="#232B26" stroke-width="1.2"/>
+    <!-- Speaker & Home pill -->
+    <rect x="-8" y="-63" width="14" height="2.8" rx="1.4" fill="#232B26"/>
+    <rect x="-6" y="51" width="12" height="3.2" rx="1.6" fill="#232B26"/>
+    <!-- Camera icon inside screen -->
+    <g transform="translate(-1 -8)">
+      <path d="M-9 -4 H-5 L-3.5 -7 H3.5 L5 -4 H9 C10.1 -4 11 -3.1 11 -2 V6 C11 7.1 10.1 8 9 8 H-9 C-10.1 8 -11 7.1 -11 6 V-2 C-11 -3.1 -10.1 -4 -9 -4 Z" fill="#1E8B7A"/>
+      <circle cx="0" cy="2" r="3.4" fill="#FFFFFF"/>
+      <circle cx="0" cy="2" r="1.8" fill="#1E8B7A"/>
+    </g>
+    <!-- Shutter button -->
+    <circle cx="-1" cy="34" r="7" fill="#2B8A44" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="-1" cy="34" r="9" fill="none" stroke="#2B8A44" stroke-width="1.4"/>
+  </g>
+
+  <!-- Center wheeled green recycling bin -->
+  <g>
+    <!-- Wheel -->
+    <rect x="174" y="228" width="8" height="24" rx="4" fill="#232B26"/>
+    <!-- Bin body -->
+    <path d="M178 144 H250 L242 246 C241.6 249.5 238.8 252 235.5 252 H192.5 C189.2 252 186.4 249.5 186 246 Z" fill="#329248" stroke="#232B26" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Lid rim -->
+    <rect x="172" y="136" width="84" height="8" rx="3" fill="#2D8641" stroke="#232B26" stroke-width="1.6"/>
+    <!-- Lid dome -->
+    <path d="M179 136 L185 117 C186 114 189 112 193 112 H235 C239 112 242 114 243 117 L249 136 Z" fill="#2B803D" stroke="#232B26" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M190 120 H238 L242 132 H186 Z" fill="#379D4E"/>
+
+    <!-- White recycle symbol -->
+    <g transform="translate(214 196) scale(1.15)" fill="#FFFFFF">
+      <path d="M-3 -10 L3 -10 L6 -5 L9 -6.5 L5.5 0 L-1.5 -1.5 L1.5 -3 L-1.5 -7.5 Z"/>
+      <path d="M10 1 L7 6.5 L1 6.5 L1 9.5 L-4.5 4.5 L1 -0.5 L1 2.5 L6.5 2.5 Z"/>
+      <path d="M-7 6 L-10 0.5 L-7 -4.5 L-9.5 -6 L-2.5 -6.5 L-2 0.5 L-4.5 -1 L-6.8 3 Z"/>
+    </g>
+  </g>
+
+  <!-- Sweeping leaves -->
+  <g stroke="#232B26" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M132 272 C138 263 148 263 152 269 C145 275 137 275 132 272 Z" fill="#38944C"/>
+    <path d="M158 256 C163 246 171 247 173 255 C166 260 160 259 158 256 Z" fill="#4BA854"/>
+    <path d="M197 268 C203 260 212 262 214 268 C208 273 201 272 197 268 Z" fill="#1E8B7A"/>
+    <path d="M220 254 C228 248 236 250 237 257 C230 262 223 260 220 254 Z" fill="#38944C"/>
+    <path d="M224 268 C230 262 238 264 239 270 C233 275 226 273 224 268 Z" fill="#8C9243"/>
+    <path d="M242 266 C249 261 256 263 257 269 C250 274 244 272 242 266 Z" fill="#8C9243"/>
+    <path d="M276 260 C282 252 291 253 292 260 C286 265 279 264 276 260 Z" fill="#38944C"/>
+    <path d="M286 268 C293 264 301 266 302 271 C295 276 289 273 286 268 Z" fill="#8C9243"/>
+    <path d="M306 206 C309 197 316 194 320 200 C318 208 311 210 306 206 Z" fill="#1E8B7A"/>
+  </g>
+
+  <!-- Broom & Hand -->
+  <g stroke="#232B26" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wooden handle -->
+    <line x1="335" y1="86" x2="269" y2="212" stroke="#232B26" stroke-width="7"/>
+    <line x1="335" y1="86" x2="269" y2="212" stroke="#D9B08C" stroke-width="4.2"/>
+    <!-- Broom head bristles -->
+    <path d="M261 208 L277 216 L278 236 L269 270 L256 264 L250 269 L240 264 L231 261 L224 252 L246 226 Z" fill="#E7D29F"/>
+    <!-- Broom band & cap -->
+    <path d="M258 212 L276 221 L274 226 L256 217 Z" fill="#C9986B"/>
+    <path d="M250 223 L276 236" stroke="#9B7550" stroke-width="1.6"/>
+    <!-- Bristle lines -->
+    <path d="M251 232 L235 259 M259 235 L245 266 M266 238 L256 264" stroke="#8C6D46" stroke-width="1.3"/>
+    <!-- Hand gripping handle -->
+    <path d="M342 124 L314 132 C311 133 309 136 310 139 C311 142 314 143 317 142 L342 140 Z" fill="#F9CBB8"/>
+    <rect x="299" y="128" width="12" height="5.5" rx="2.7" transform="rotate(14 299 128)" fill="#F9CBB8"/>
+    <rect x="298" y="133" width="12" height="5.5" rx="2.7" transform="rotate(14 298 133)" fill="#F9CBB8"/>
+    <rect x="299" y="138" width="11" height="5.5" rx="2.7" transform="rotate(14 299 138)" fill="#F9CBB8"/>
+  </g>
+</svg>

@@ -40,8 +40,8 @@ dependencies:
   geolocator: ^14.0.2
   image_picker: ^1.2.1
   google_mlkit_image_labeling: ^0.15.0
-  google_fonts: ^6.3.2
   flutter_dotenv: ^6.0.2
+  flutter_svg: ^2.2.3
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +68,26 @@ flutter:
   # Konfigurasi runtime dibaca dari file .env (salinan .env.example).
   assets:
     - .env
+    - assets/img/
+
+  # Font dibundel supaya tampilan tidak bergantung koneksi internet.
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+    - family: FiraCode
+      fonts:
+        - asset: assets/fonts/FiraCode-400.ttf
+          weight: 400
+        - asset: assets/fonts/FiraCode-500.ttf
+          weight: 500
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <!-- Soft rounded card surface matching Stitch tile -->
+  <rect x="20" y="20" width="216" height="216" rx="48" fill="#FAFBF9"/>
+
+  <!-- Camera capture beam toward bin -->
+  <polygon points="104,76 186,120 156,192 84,158" fill="#DDF5EA" opacity="0.72"/>
+
+  <!-- Ground shadow under recycling bin -->
+  <ellipse cx="163" cy="195" rx="28" ry="4.5" fill="#D5EFE1"/>
+
+  <!-- Tilted Green Smartphone -->
+  <g transform="translate(88 122) rotate(13)">
+    <!-- Side depth -->
+    <rect x="-28" y="-56" width="58" height="106" rx="14" fill="#136F34"/>
+    <!-- Phone body -->
+    <rect x="-32" y="-58" width="58" height="106" rx="14" fill="#22A84D"/>
+    <!-- Gloss highlights -->
+    <path d="M5 -44 H16 C19 -44 21 -42 21 -39 V-18 L5 -28 Z" fill="#FFFFFF" opacity="0.28"/>
+    <path d="M10 -15 L18 -27" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+    <!-- Side buttons -->
+    <rect x="26" y="-24" width="3" height="10" rx="1.5" fill="#146F35"/>
+    <rect x="26" y="-10" width="3" height="8" rx="1.5" fill="#146F35"/>
+    <!-- Camera island -->
+    <rect x="-25" y="-50" width="24" height="28" rx="6" fill="#136F34"/>
+    <circle cx="-13" cy="-40" r="6.5" fill="#0B3B1D"/>
+    <circle cx="-13" cy="-40" r="3.6" fill="#1C7C42"/>
+    <circle cx="-13" cy="-40" r="1.8" fill="#0B3B1D"/>
+    <circle cx="-11.5" cy="-41.5" r="0.9" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="-13" cy="-28" r="2.2" fill="#E8F5E9"/>
+  </g>
+
+  <!-- Green Recycling Bin -->
+  <g>
+    <!-- Side handles -->
+    <path d="M135 139 H129 C127.5 139 126.5 140 126.5 141.5 V145.5 C126.5 147 127.5 148 129 148 H136" stroke="#18873D" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M191 139 H197 C198.5 139 199.5 140 199.5 141.5 V145.5 C199.5 147 198.5 148 197 148 H190" stroke="#147333" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Bin body -->
+    <path d="M136 131 H190 L184 188 C183.6 191.5 180.6 194 177 194 H149 C145.4 194 142.4 191.5 142 188 Z" fill="#1FA34A"/>
+    <!-- Right side subtle shading -->
+    <path d="M174 131 H190 L184 188 C183.6 191.5 180.6 194 177 194 H168 C171.6 194 174 191.5 174.4 188 Z" fill="#18873D"/>
+    <!-- Lid rim -->
+    <rect x="131" y="124" width="64" height="8" rx="3.5" fill="#23B252"/>
+    <path d="M136 124 C138 119 142 117 147 117 H179 C184 117 188 119 190 124 Z" fill="#1C9744"/>
+
+    <!-- White 3-arrow Recycle Icon -->
+    <g transform="translate(163 161) scale(0.92)" fill="#FFFFFF">
+      <path d="M-3 -10 L3 -10 L6 -5 L9 -6.5 L5.5 0 L-1.5 -1.5 L1.5 -3 L-1.5 -7.5 Z"/>
+      <path d="M10 1 L7 6.5 L1 6.5 L1 9.5 L-4.5 4.5 L1 -0.5 L1 2.5 L6.5 2.5 Z"/>
+      <path d="M-7 6 L-10 0.5 L-7 -4.5 L-9.5 -6 L-2.5 -6.5 L-2 0.5 L-4.5 -1 L-6.8 3 Z"/>
+    </g>
+  </g>
+</svg>

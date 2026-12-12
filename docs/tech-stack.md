@@ -15,7 +15,7 @@ Dokumen ini menyebut seluruh teknologi yang dipakai Saber, alasan pilihannya, da
 | Lokasi | geolocator | ^14.0.2 |
 | Foto | image_picker | ^1.2.1 |
 | Klasifikasi AI | Google ML Kit Image Labeling (on-device) | ^0.15.0 |
-| Font | google_fonts (Plus Jakarta Sans) | ^6.3.2 |
+| Font | Plus Jakarta Sans + Fira Code (dibundel) | — |
 | Konfigurasi | flutter_dotenv | ^6.0.2 |
 | Desain | Google Stitch | project 12279516380436188162 |
 | CI/CD | GitHub Actions + ruleset | — |
@@ -39,7 +39,6 @@ Dokumen ini menyebut seluruh teknologi yang dipakai Saber, alasan pilihannya, da
 | `geolocator` | Mengambil koordinat pengguna saat membuat laporan |
 | `image_picker` | Ambil foto sampah dari kamera atau galeri |
 | `google_mlkit_image_labeling` | Deteksi jenis sampah di perangkat (saran saja, tidak pernah menentukan status) |
-| `google_fonts` | Plus Jakarta Sans sesuai panduan desain |
 | `flutter_dotenv` | Membaca `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari `.env` |
 | `cupertino_icons` | Ikon bawaan Flutter |
 | `flutter_lints` (dev) | Linter bawaan `flutter create` |
@@ -79,6 +78,7 @@ Aturan penting (status berurutan, duplikat 50 m dalam 24 jam, poin +10, hitung t
 - **design.md** adalah panduan gaya tertulis: warna, tipografi, radius, jarak, dan warna status laporan.
 - Pemetaan layar Stitch ke tugas ada di [desain-layar.md](desain-layar.md).
 - Ilustrasi, logo, dan ikon dibuat sendiri oleh tim. Aset dari Stitch maupun dari UI kit referensi tidak disalin.
+- Font Plus Jakarta Sans dan Fira Code dibundel di `assets/fonts/` (lisensi SIL OFL), bukan diambil dari internet saat runtime. Daftar aset yang masih dibutuhkan ada di [aset-dibutuhkan.md](aset-dibutuhkan.md).
 
 ---
 
