@@ -47,7 +47,7 @@ begin
       raise exception 'Transisi status tidak valid: % -> %', old.status, new.status
         using errcode = 'SB002';
     end if;
-    if new.status = 'Selesai' then
+    if new.status = 'Selesai' and old.status is distinct from 'Selesai' then
       new.selesai_pada := now();
     end if;
   end if;

@@ -46,7 +46,7 @@ end $$;
 
 do $$
 declare
-  v_warga uuid; v_petugas uuid; v_rid uuid; v_rid2 uuid; n int; v_poin0 int; v_poin1 int; v_selesai timestamptz;
+  v_warga uuid; v_petugas uuid; v_rid uuid; v_rid2 uuid; n int; v_poin0 int; v_poin1 int; v_selesai timestamptz; v_selesai2 timestamptz;
 begin
   reset role;
   select id into v_warga   from auth.users where email = 'warga@saber.test';
@@ -145,6 +145,14 @@ begin
   exception when sqlstate 'SB002' then
     raise notice 'LULUS [13] Selesai -> status lain ditolak (SB002)';
   end;
+
+  -- update status yang sama berulang (Selesai -> Selesai) tidak mengubah selesai_pada
+  update public.reports set status = 'Selesai' where id = v_rid;
+  select selesai_pada into v_selesai2 from public.reports where id = v_rid;
+  if v_selesai2 is distinct from v_selesai then
+    raise exception 'GAGAL [16] update status sama berulang mengubah selesai_pada';
+  end if;
+  raise notice 'LULUS [16] update status sama berulang tidak mengubah selesai_pada';
 
   -- (a) Diverifikasi -> Ditolak diizinkan
   perform pg_temp.as_user('warga@saber.test');
