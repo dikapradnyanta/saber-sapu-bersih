@@ -1,8 +1,12 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/app_router.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
+import '../../../data/models.dart';
+import '../../../data/repositories.dart';
+import '../../../data/repository_scope.dart';
 
 /// Mode layar masuk dan daftar.
 enum AuthMode { masuk, daftar }
@@ -27,6 +31,7 @@ class _AuthPageState extends State<AuthPage> {
 
   bool _sandiTerlihat = false;
   bool _konfirmasiTerlihat = false;
+  bool _mengirim = false;
 
   @override
   void dispose() {
@@ -49,17 +54,31 @@ class _AuthPageState extends State<AuthPage> {
     return null;
   }
 
-  void _kirim() {
+  Future<void> _kirim() async {
     final String? galat = _validasi();
     if (galat != null) {
       _tampilkan(galat);
       return;
     }
-    // Backend Supabase belum ada, jadi akun belum benar-benar dibuat.
-    _tampilkan(_daftar
-        ? 'Pendaftaran belum terhubung ke server. Coba lagi setelah backend aktif.'
-        : 'Masuk belum terhubung ke server. Coba lagi setelah backend aktif.');
-    Navigator.of(context).pushReplacementNamed('/warga');
+    setState(() => _mengirim = true);
+    final SaberRepository repo = SaberScope.of(context);
+    try {
+      final Profile profil = _daftar
+          ? await repo.daftarAkun(
+              nama: _nama.text.trim(),
+              email: _email.text.trim(),
+              sandi: _sandi.text,
+            )
+          : await repo.masuk(email: _email.text.trim(), sandi: _sandi.text);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(ruteUntukPeran(profil.role));
+    } on AuthException catch (e) {
+      if (mounted) _tampilkan(e.pesan);
+    } catch (_) {
+      if (mounted) _tampilkan('Gagal masuk. Coba lagi.');
+    } finally {
+      if (mounted) setState(() => _mengirim = false);
+    }
   }
 
   void _tampilkan(String pesan) {
@@ -163,8 +182,10 @@ class _AuthPageState extends State<AuthPage> {
                     ],
                     const SizedBox(height: SaberSpacing.lg),
                     SaberPrimaryButton(
-                      label: _daftar ? 'Daftar' : 'Masuk',
-                      onPressed: _kirim,
+                      label: _mengirim
+                          ? 'Memproses...'
+                          : (_daftar ? 'Daftar' : 'Masuk'),
+                      onPressed: _mengirim ? null : _kirim,
                     ),
                     const SizedBox(height: SaberSpacing.lg),
                     Column(

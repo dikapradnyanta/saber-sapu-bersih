@@ -38,7 +38,7 @@ Lapisan data baru:
 Tidak ada. Semua aturan ini murni sisi aplikasi.
 
 Folder `supabase/` sengaja tetap kosong. Migration, trigger, dan policies RLS
-adalah tugas tahap 2 (Dhalem).
+adalah tugas tahap 2 (Kesha).
 
 ### Aturan untuk data contoh
 

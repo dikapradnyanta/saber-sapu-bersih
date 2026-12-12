@@ -1,6 +1,7 @@
 import '../core/app_env.dart';
 import 'fake/fake_saber_repository.dart';
 import 'repositories.dart';
+import 'supabase/supabase_saber_repository.dart';
 
 /// Sumber data yang dipakai aplikasi.
 ///
@@ -9,9 +10,7 @@ import 'repositories.dart';
 /// tidak ada layar yang perlu disentuh.
 SaberRepository createSaberRepository() {
   if (AppEnv.hasSupabase) {
-    throw UnimplementedError(
-      'SupabaseSaberRepository belum dibuat. Lihat docs/rencana-implementasi.md tahap 2.',
-    );
+    return SupabaseSaberRepository();
   }
   return FakeSaberRepository(demo: AppEnv.demoMode);
 }

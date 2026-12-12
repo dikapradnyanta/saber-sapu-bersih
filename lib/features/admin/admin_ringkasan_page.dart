@@ -57,11 +57,19 @@ class AdminRingkasanPage extends StatelessWidget {
                     ),
                     const SizedBox(width: SaberSpacing.md),
                     Expanded(
-                      child: _AdminStatCard(
-                        title: 'Total Warga / Kontributor',
-                        value: '$totalWarga',
-                        icon: Icons.people,
-                        color: Colors.blue,
+                      child: FutureBuilder<RingkasanAdmin?>(
+                        future: repo.ringkasanAdmin(),
+                        builder: (
+                          BuildContext context,
+                          AsyncSnapshot<RingkasanAdmin?> snapshot,
+                        ) =>
+                            _AdminStatCard(
+                          title: 'Kontributor',
+                          value:
+                              '${snapshot.data?.jumlahKontributor ?? totalWarga}',
+                          icon: Icons.people,
+                          color: Colors.blue,
+                        ),
                       ),
                     ),
                     const SizedBox(width: SaberSpacing.md),
@@ -111,7 +119,7 @@ class _AdminStatCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(SaberRadius.md),
             ),
             child: Icon(icon, color: color, size: 28),
@@ -137,119 +145,3 @@ class _AdminStatCard extends StatelessWidget {
   }
 }
 
-/// Shell Layout Responsif untuk Admin Web (T33).
-class AdminShellPage extends StatelessWidget {
-  const AdminShellPage({super.key, required this.child, required this.currentRoute});
-
-  final Widget child;
-  final String currentRoute;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Row(
-        children: [
-          Container(
-            width: 260,
-            color: const Color(0xFF1E293B),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.cleaning_services, color: Colors.white, size: 28),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Saber Admin',
-                        style: SaberTypography.titleLg.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(color: Colors.white24, height: 1),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    children: [
-                      _AdminNavItem(
-                        icon: Icons.dashboard,
-                        label: 'Ringkasan',
-                        isSelected: currentRoute == 'ringkasan',
-                        onTap: () {},
-                      ),
-                      _AdminNavItem(
-                        icon: Icons.vpn_key,
-                        label: 'Kode Undangan',
-                        isSelected: currentRoute == 'kode',
-                        onTap: () {},
-                      ),
-                      _AdminNavItem(
-                        icon: Icons.how_to_reg,
-                        label: 'Pengajuan Petugas',
-                        isSelected: currentRoute == 'pengajuan',
-                        onTap: () {},
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(color: Colors.white24, height: 1),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: TextButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.logout, color: Colors.redAccent),
-                    label: const Text('Keluar', style: TextStyle(color: Colors.redAccent)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      ),
-    );
-  }
-}
-
-class _AdminNavItem extends StatelessWidget {
-  const _AdminNavItem({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          color: isSelected ? Colors.white.withOpacity(0.1) : Colors.transparent,
-          child: Row(
-            children: [
-              Icon(icon, color: isSelected ? SaberColors.primary : Colors.white70, size: 20),
-              const SizedBox(width: 16),
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.white70,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

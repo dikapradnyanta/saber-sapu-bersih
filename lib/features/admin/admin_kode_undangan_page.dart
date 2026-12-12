@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
-import '../../data/repositories.dart';
+
 import '../../data/repository_scope.dart';
 import '../../domain/invite_code.dart';
 
@@ -99,10 +99,13 @@ class _AdminKodeUndanganPageState extends State<AdminKodeUndanganPage> {
                   judul: 'Kelola Kode Undangan',
                   subjudul: 'Buat dan pantau status kode undangan sekali pakai untuk petugas baru',
                 ),
-                SaberButton(
-                  label: 'Buat Kode Baru',
-                  icon: Icons.add,
+                FilledButton.icon(
                   onPressed: _buatKodeBaru,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Buat Kode Baru'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: SaberColors.primary,
+                  ),
                 ),
               ],
             ),
@@ -184,7 +187,7 @@ class _AdminKodeUndanganPageState extends State<AdminKodeUndanganPage> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: statusColor.withOpacity(0.1),
+                                          color: statusColor.withValues(alpha: 0.1),
                                           borderRadius: BorderRadius.circular(4),
                                           border: Border.all(color: statusColor),
                                         ),

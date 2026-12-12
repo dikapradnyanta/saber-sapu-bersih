@@ -29,6 +29,9 @@ class FakeSaberRepository implements SaberRepository {
   final List<Notifikasi> _notifikasi = [];
   int _counter = 0;
 
+  /// Akun yang sedang masuk, null kalau belum login.
+  Profile? _pengguna;
+
   /// Nomor urut laporan, dipakai sebagai nomor tiket (#SBR-0482).
   int _nomorLaporan = 482;
 
@@ -259,6 +262,125 @@ class FakeSaberRepository implements SaberRepository {
         _notifikasi[i] = _notifikasi[i].copyWith(dibaca: true);
       }
     }
+  }
+
+  @override
+  Profile? get penggunaSaatIni => _pengguna;
+
+  @override
+  Future<Profile> masuk({required String email, required String sandi}) async {
+    if (email.trim().isEmpty || sandi.isEmpty) {
+      throw const AuthException('Email dan kata sandi wajib diisi');
+    }
+    // Peran ditentukan dari-awalan email supaya mode demo bisa mencoba
+    // semua peran tanpa server: petugas@..., admin@..., selain itu warga.
+    final String nama = email.split('@').first;
+    final UserRole role = email.startsWith('admin')
+        ? UserRole.admin
+        : email.startsWith('petugas')
+            ? UserRole.petugas
+            : UserRole.warga;
+    _pengguna = Profile(id: '$nama-1', nama: nama, role: role);
+    return _pengguna!;
+  }
+
+  @override
+  Future<Profile> daftarAkun({
+    required String nama,
+    required String email,
+    required String sandi,
+  }) async {
+    if (nama.trim().isEmpty || email.trim().isEmpty || sandi.isEmpty) {
+      throw const AuthException('Nama, email, dan kata sandi wajib diisi');
+    }
+    _pengguna = Profile(id: _id('warga'), nama: nama.trim(), role: UserRole.warga);
+    return _pengguna!;
+  }
+
+  @override
+  Future<void> keluar() async {
+    _pengguna = null;
+  }
+
+  @override
+  Future<List<PetugasApplication>> daftarPengajuanPetugas() async =>
+      List.unmodifiable(_pengajuan);
+
+  @override
+  Future<void> prosesPengajuanPetugas({
+    required String pengajuanId,
+    required PengajuanStatus status,
+    String? catatanAdmin,
+  }) async {
+    final int index = _pengajuan.indexWhere(
+      (PetugasApplication p) => p.id == pengajuanId,
+    );
+    if (index < 0) {
+      throw StateError('Pengajuan $pengajuanId tidak ditemukan');
+    }
+    final PetugasApplication lama = _pengajuan[index];
+    if (lama.status != PengajuanStatus.menunggu) {
+      throw StateError('Pengajuan sudah diproses');
+    }
+
+    final DateTime now = _clock();
+    _pengajuan[index] = PetugasApplication(
+      id: lama.id,
+      userId: lama.userId,
+      namaLengkap: lama.namaLengkap,
+      instansi: lama.instansi,
+      noHp: lama.noHp,
+      noIdentitas: lama.noIdentitas,
+      alasan: lama.alasan,
+      status: status,
+      dibuatPada: lama.dibuatPada,
+      dokumenUrl: lama.dokumenUrl,
+      catatanAdmin: catatanAdmin,
+      diprosesOleh: _pengguna?.id,
+      diprosesPada: now,
+    );
+
+    if (status == PengajuanStatus.disetujui) {
+      final int profilIndex =
+          _profiles.indexWhere((Profile p) => p.id == lama.userId);
+      if (profilIndex >= 0 &&
+          _profiles[profilIndex].role == UserRole.warga) {
+        _profiles[profilIndex] =
+            _profiles[profilIndex].copyWith(role: UserRole.petugas);
+      }
+    }
+  }
+
+  @override
+  Future<List<InviteCode>> daftarKodeUndangan() async =>
+      List.unmodifiable(_kodeUndangan);
+
+  @override
+  Future<String> buatKodeUndangan({required Duration masaBerlaku}) async {
+    final String kode =
+        'SB${DateTime.now().microsecondsSinceEpoch.toString().substring(4)}';
+    _kodeUndangan.add(
+      InviteCode(
+        kode: kode,
+        dibuatOleh: _pengguna?.id ?? 'admin-1',
+        kedaluwarsaPada: _clock().add(masaBerlaku),
+      ),
+    );
+    return kode;
+  }
+
+  @override
+  Future<RingkasanAdmin?> ringkasanAdmin() async {
+    if (_pengguna?.role != UserRole.admin) return null;
+    return RingkasanAdmin(
+      jumlahPetugas:
+          _profiles.where((Profile p) => p.role == UserRole.petugas).length,
+      jumlahKontributor:
+          _reports.map((Report r) => r.pelaporId).toSet().length,
+      pengajuanMenunggu: _pengajuan
+          .where((PetugasApplication p) => p.status == PengajuanStatus.menunggu)
+          .length,
+    );
   }
 
   /// Data contoh untuk mode demo. Tidak pernah menyentuh backend.

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../features/petugas/daftar_laporan_petugas_page.dart';
+import '../data/models.dart';
+import '../features/admin/admin_shell_page.dart';
 import '../features/petugas/peta_laporan_petugas_page.dart';
+import '../features/petugas/petugas_shell_page.dart';
 import '../features/warga/auth/auth_page.dart';
 import '../features/warga/auth/lupa_sandi_page.dart';
 import '../features/warga/laporan/form_laporan_page.dart';
@@ -27,6 +29,7 @@ class SaberRoutes {
   static const aktivasiPetugas = '/aktivasi-petugas';
   static const statusVerifikasi = '/status-verifikasi';
   static const notifikasi = '/notifikasi';
+  static const admin = '/admin';
 }
 
 /// Peta rute ke layar.
@@ -37,10 +40,18 @@ Map<String, WidgetBuilder> buildSaberRoutes() => {
   SaberRoutes.login: (_) => const AuthPage(),
   SaberRoutes.lupaSandi: (_) => const LupaSandiPage(),
   SaberRoutes.warga: (_) => const WargaShell(),
-  SaberRoutes.petugas: (_) => const DaftarLaporanPetugasPage(),
+  SaberRoutes.petugas: (_) => const PetugasShellPage(),
   SaberRoutes.petaPetugas: (_) => const PetaLaporanPetugasPage(),
   SaberRoutes.formLaporan: (_) => const FormLaporanPage(),
   SaberRoutes.aktivasiPetugas: (_) => const AktivasiPetugasPage(),
   SaberRoutes.statusVerifikasi: (_) => const StatusVerifikasiPage(),
   SaberRoutes.notifikasi: (_) => const NotifikasiPage(),
+  SaberRoutes.admin: (_) => const AdminHomePage(),
 };
+
+/// Layar pertama setelah masuk, sesuai peran akun.
+String ruteUntukPeran(UserRole peran) => switch (peran) {
+      UserRole.admin => SaberRoutes.admin,
+      UserRole.petugas => SaberRoutes.petugas,
+      UserRole.warga => SaberRoutes.warga,
+    };

@@ -78,14 +78,18 @@ class PeringkatWargaPage extends StatelessWidget {
                     final bool isTopThree = peringkat <= 3;
 
                     Color? badgeColor;
-                    if (peringkat == 1) badgeColor = const Color(0xFFFFD700); // Emas
-                    else if (peringkat == 2) badgeColor = const Color(0xFFC0C0C0); // Perak
-                    else if (peringkat == 3) badgeColor = const Color(0xFFCD7F32); // Perunggu
+                    if (peringkat == 1) {
+                      badgeColor = const Color(0xFFFFD700); // Emas
+                    } else if (peringkat == 2) {
+                      badgeColor = const Color(0xFFC0C0C0); // Perak
+                    } else if (peringkat == 3) {
+                      badgeColor = const Color(0xFFCD7F32); // Perunggu
+                    }
 
                     return Container(
                       decoration: BoxDecoration(
                         color: isMe
-                            ? SaberColors.primary.withOpacity(0.08)
+                            ? SaberColors.primary.withValues(alpha: 0.08)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(SaberRadius.md),
                       ),
@@ -101,7 +105,7 @@ class PeringkatWargaPage extends StatelessWidget {
                             height: 32,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: badgeColor ?? SaberColors.surfaceMuted,
+                              color: badgeColor ?? SaberColors.surfaceContainer,
                               shape: BoxShape.circle,
                             ),
                             child: Text(

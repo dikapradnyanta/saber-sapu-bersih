@@ -140,6 +140,10 @@ Prinsip utama:
    ```
    Jangan pernah memasukkan `service_role` key ke aplikasi atau repositori.
 
+   Tanpa `.env` yang terisi, aplikasi jalan dengan data in-memory (mode demo).
+   Dengan `.env` terisi, aplikasi memakai Supabase sungguhan: akun, laporan,
+   pengajuan petugas, dan kode undangan dibaca dan ditulis ke database.
+
 5. **Jalankan aplikasi**
    ```bash
    flutter run
@@ -148,6 +152,13 @@ Prinsip utama:
    ```bash
    flutter run -d chrome
    ```
+
+### Akun uji
+
+Tiga akun uji dibuat manual di Dashboard Supabase (Authentication > Users >
+Add user, centang auto confirm). Email, kata sandi, dan cara menetapkan
+peran admin ada di [supabase/README.md](supabase/README.md); jangan pernah
+menuliskan kredensial di repo ini.
 
 ### Menjalankan tes
 ```bash

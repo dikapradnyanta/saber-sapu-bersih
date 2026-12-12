@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
-import '../../data/repositories.dart';
+
 import '../../data/repository_scope.dart';
 
 /// Halaman Admin Web: Peninjauan Pengajuan Petugas (T35).
@@ -162,7 +162,7 @@ class _AdminPengajuanPetugasPageState extends State<AdminPengajuanPetugasPage> {
 
                                       return ListTile(
                                         selected: isSelected,
-                                        selectedTileColor: SaberColors.primary.withOpacity(0.08),
+                                        selectedTileColor: SaberColors.primary.withValues(alpha: 0.08),
                                         onTap: () => setState(() {
                                           _selectedPengajuan = p;
                                           _catatanController.text = p.catatanAdmin ?? '';
@@ -175,7 +175,7 @@ class _AdminPengajuanPetugasPageState extends State<AdminPengajuanPetugasPage> {
                                         trailing: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                           decoration: BoxDecoration(
-                                            color: statusColor.withOpacity(0.1),
+                                            color: statusColor.withValues(alpha: 0.1),
                                             borderRadius: BorderRadius.circular(4),
                                             border: Border.all(color: statusColor),
                                           ),
@@ -248,18 +248,28 @@ class _AdminPengajuanPetugasPageState extends State<AdminPengajuanPetugasPage> {
                           Row(
                             children: [
                               Expanded(
-                                child: SaberButton(
-                                  label: 'Tolak',
-                                  backgroundColor: Colors.red,
-                                  onPressed: () => _prosesPengajuan(_selectedPengajuan!, PengajuanStatus.ditolak),
+                                child: FilledButton(
+                                  onPressed: () => _prosesPengajuan(
+                                    _selectedPengajuan!,
+                                    PengajuanStatus.ditolak,
+                                  ),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: SaberColors.statusDitolak,
+                                  ),
+                                  child: const Text('Tolak'),
                                 ),
                               ),
                               const SizedBox(width: SaberSpacing.md),
                               Expanded(
-                                child: SaberButton(
-                                  label: 'Setujui',
-                                  backgroundColor: Colors.green,
-                                  onPressed: () => _prosesPengajuan(_selectedPengajuan!, PengajuanStatus.disetujui),
+                                child: FilledButton(
+                                  onPressed: () => _prosesPengajuan(
+                                    _selectedPengajuan!,
+                                    PengajuanStatus.disetujui,
+                                  ),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: SaberColors.primary,
+                                  ),
+                                  child: const Text('Setujui'),
                                 ),
                               ),
                             ],
