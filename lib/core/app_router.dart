@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../features/petugas/daftar_laporan_petugas_page.dart';
+import '../features/petugas/peta_laporan_petugas_page.dart';
 import '../features/warga/auth/auth_page.dart';
 import '../features/warga/auth/lupa_sandi_page.dart';
 import '../features/warga/laporan/form_laporan_page.dart';
@@ -21,6 +22,7 @@ class SaberRoutes {
   static const lupaSandi = '/lupa-sandi';
   static const warga = '/warga';
   static const petugas = '/petugas';
+  static const petaPetugas = '/petugas/peta';
   static const formLaporan = '/form-laporan';
   static const aktivasiPetugas = '/aktivasi-petugas';
   static const statusVerifikasi = '/status-verifikasi';
@@ -36,6 +38,7 @@ Map<String, WidgetBuilder> buildSaberRoutes() => {
   SaberRoutes.lupaSandi: (_) => const LupaSandiPage(),
   SaberRoutes.warga: (_) => const WargaShell(),
   SaberRoutes.petugas: (_) => const DaftarLaporanPetugasPage(),
+  SaberRoutes.petaPetugas: (_) => const PetaLaporanPetugasPage(),
   SaberRoutes.formLaporan: (_) => const FormLaporanPage(),
   SaberRoutes.aktivasiPetugas: (_) => const AktivasiPetugasPage(),
   SaberRoutes.statusVerifikasi: (_) => const StatusVerifikasiPage(),
