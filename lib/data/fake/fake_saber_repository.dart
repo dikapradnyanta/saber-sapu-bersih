@@ -220,20 +220,14 @@ class FakeSaberRepository implements SaberRepository {
     if (index < 0) return false;
 
     final InviteCode kodeUndangan = _kodeUndangan[index];
-    if (!isKodeUndanganBisaDipakai(
-      kedaluwarsaPada: kodeUndangan.kedaluwarsaPada,
-      dipakaiPada: kodeUndangan.dipakaiPada,
-      now: _clock(),
-    )) {
+    if (!kodeUndangan.bisaDipakai(_clock())) {
       return false;
     }
 
-    _kodeUndangan[index] = InviteCode(
-      kode: kodeUndangan.kode,
-      dibuatOleh: kodeUndangan.dibuatOleh,
-      kedaluwarsaPada: kodeUndangan.kedaluwarsaPada,
-      dipakaiOleh: userId,
-      dipakaiPada: _clock(),
+    _kodeUndangan[index] = kodeUndangan.copyWith(
+      dipakaiOleh: kodeUndangan.dipakaiOleh ?? userId,
+      dipakaiPada: kodeUndangan.dipakaiPada ?? _clock(),
+      terpakai: kodeUndangan.terpakai + 1,
     );
 
     // Peran diubah server, jadi perubahan di sini meniru efek fungsi database.
@@ -356,7 +350,11 @@ class FakeSaberRepository implements SaberRepository {
       List.unmodifiable(_kodeUndangan);
 
   @override
-  Future<String> buatKodeUndangan({required Duration masaBerlaku}) async {
+  Future<String> buatKodeUndangan({
+    required Duration masaBerlaku,
+    String? wilayah,
+    int kuota = 1,
+  }) async {
     final String kode =
         'SB${DateTime.now().microsecondsSinceEpoch.toString().substring(4)}';
     _kodeUndangan.add(
@@ -364,9 +362,36 @@ class FakeSaberRepository implements SaberRepository {
         kode: kode,
         dibuatOleh: _pengguna?.id ?? 'admin-1',
         kedaluwarsaPada: _clock().add(masaBerlaku),
+        wilayah: wilayah,
+        kuota: kuota < 1 ? 1 : kuota,
       ),
     );
     return kode;
+  }
+
+  @override
+  Future<void> setStatusKodeUndangan({
+    required String kode,
+    required KodeStatus status,
+  }) async {
+    final int index = _kodeUndangan.indexWhere((InviteCode k) => k.kode == kode);
+    if (index < 0) return;
+    _kodeUndangan[index] = _kodeUndangan[index].copyWith(status: status);
+  }
+
+  @override
+  Future<void> hapusKodeUndangan(String kode) async {
+    _kodeUndangan.removeWhere((InviteCode k) => k.kode == kode);
+  }
+
+  @override
+  Future<void> tugaskanPetugas({
+    required String laporanId,
+    required String petugasId,
+  }) async {
+    final int index = _reports.indexWhere((Report r) => r.id == laporanId);
+    if (index < 0) return;
+    _reports[index] = _reports[index].copyWith(petugasId: petugasId);
   }
 
   @override

@@ -48,6 +48,7 @@ class Report {
     this.selesaiPada,
     this.aiLabel,
     this.aiSkor,
+    this.petugasId,
   });
 
   final String id;
@@ -68,9 +69,13 @@ class Report {
   final String? aiLabel;
   final double? aiSkor;
 
+  /// Id petugas yang ditugaskan menangani laporan ini.
+  final String? petugasId;
+
   Report copyWith({
     ReportStatus? status,
     DateTime? selesaiPada,
+    String? petugasId,
   }) => Report(
     id: id,
     pelaporId: pelaporId,
@@ -85,6 +90,7 @@ class Report {
     selesaiPada: selesaiPada ?? this.selesaiPada,
     aiLabel: aiLabel,
     aiSkor: aiSkor,
+    petugasId: petugasId ?? this.petugasId,
   );
 }
 
@@ -168,7 +174,17 @@ class RingkasanAdmin {
   final int pengajuanMenunggu;
 }
 
-/// Kode undangan petugas: sekali pakai dan punya masa berlaku.
+/// Status kode undangan di panel admin.
+enum KodeStatus { aktif, dicabut, arsip }
+
+/// Label status kode undangan.
+const Map<KodeStatus, String> kodeStatusLabels = {
+  KodeStatus.aktif: 'Aktif',
+  KodeStatus.dicabut: 'Dicabut',
+  KodeStatus.arsip: 'Diarsipkan',
+};
+
+/// Kode undangan petugas: punya wilayah, kuota, dan masa berlaku.
 class InviteCode {
   const InviteCode({
     required this.kode,
@@ -176,6 +192,10 @@ class InviteCode {
     required this.kedaluwarsaPada,
     this.dipakaiOleh,
     this.dipakaiPada,
+    this.wilayah,
+    this.kuota = 1,
+    this.terpakai = 0,
+    this.status = KodeStatus.aktif,
   });
 
   final String kode;
@@ -183,6 +203,44 @@ class InviteCode {
   final DateTime kedaluwarsaPada;
   final String? dipakaiOleh;
   final DateTime? dipakaiPada;
+
+  /// Wilayah penugasan kode, contoh "Denpasar Selatan".
+  final String? wilayah;
+
+  /// Berapa akun yang boleh memakai kode ini.
+  final int kuota;
+
+  /// Berapa akun yang sudah memakai kode ini.
+  final int terpakai;
+
+  /// Status kode: aktif, dicabut, atau diarsipkan.
+  final KodeStatus status;
+
+  /// Sisa kuota yang belum dipakai.
+  int get sisaKuota => (kuota - terpakai).clamp(0, kuota);
+
+  /// True kalau kode masih bisa dipakai.
+  bool bisaDipakai(DateTime now) =>
+      status == KodeStatus.aktif &&
+      kedaluwarsaPada.isAfter(now) &&
+      terpakai < kuota;
+
+  InviteCode copyWith({
+    String? dipakaiOleh,
+    DateTime? dipakaiPada,
+    int? terpakai,
+    KodeStatus? status,
+  }) => InviteCode(
+    kode: kode,
+    dibuatOleh: dibuatOleh,
+    kedaluwarsaPada: kedaluwarsaPada,
+    dipakaiOleh: dipakaiOleh ?? this.dipakaiOleh,
+    dipakaiPada: dipakaiPada ?? this.dipakaiPada,
+    wilayah: wilayah,
+    kuota: kuota,
+    terpakai: terpakai ?? this.terpakai,
+    status: status ?? this.status,
+  );
 }
 
 /// Jenis notifikasi, dipakai untuk memilih ikon di layar.

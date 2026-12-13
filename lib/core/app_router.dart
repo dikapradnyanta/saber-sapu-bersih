@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../features/admin/admin_login_page.dart';
 import '../features/admin/admin_shell_page.dart';
 import '../features/petugas/peta_laporan_petugas_page.dart';
 import '../features/petugas/petugas_shell_page.dart';
@@ -30,6 +31,7 @@ class SaberRoutes {
   static const statusVerifikasi = '/status-verifikasi';
   static const notifikasi = '/notifikasi';
   static const admin = '/admin';
+  static const adminLogin = '/admin-login';
 }
 
 /// Peta rute ke layar.
@@ -47,6 +49,7 @@ Map<String, WidgetBuilder> buildSaberRoutes() => {
   SaberRoutes.statusVerifikasi: (_) => const StatusVerifikasiPage(),
   SaberRoutes.notifikasi: (_) => const NotifikasiPage(),
   SaberRoutes.admin: (_) => const AdminHomePage(),
+  SaberRoutes.adminLogin: (_) => const AdminLoginPage(),
 };
 
 /// Layar pertama setelah masuk, sesuai peran akun.

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -29,6 +30,15 @@ class _SplashPageState extends State<SplashPage> {
       }
       // Sesi yang masih hidup langsung ke layar sesuai peran.
       final Profile? pengguna = SaberScope.of(context).penggunaSaatIni;
+      if (kIsWeb) {
+        // Build web hanya dipakai untuk panel admin.
+        Navigator.of(context).pushReplacementNamed(
+          pengguna != null && pengguna.role == UserRole.admin
+              ? SaberRoutes.admin
+              : SaberRoutes.adminLogin,
+        );
+        return;
+      }
       Navigator.of(context).pushReplacementNamed(
         pengguna == null ? '/onboarding' : ruteUntukPeran(pengguna.role),
       );
