@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme.dart';
 import '../../data/models.dart';
@@ -178,18 +179,11 @@ class _Sidebar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
               child: Row(
                 children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: SaberColors.primaryDark,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.cleaning_services,
-                      color: SaberColors.onPrimary,
-                      size: 20,
-                    ),
+                  SvgPicture.asset(
+                    'assets/img/saber_logo.svg',
+                    width: 34,
+                    height: 34,
+                    fit: BoxFit.contain,
                   ),
                   const SizedBox(width: 12),
                   Text(

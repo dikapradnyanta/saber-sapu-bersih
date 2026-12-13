@@ -117,18 +117,11 @@ class _PanelBrand extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
+                  SvgPicture.asset(
+                    'assets/img/saber_logo_white.svg',
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(
-                      color: SaberColors.onPrimary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.cleaning_services,
-                      color: SaberColors.onPrimary,
-                      size: 22,
-                    ),
+                    fit: BoxFit.contain,
                   ),
                   const SizedBox(width: SaberSpacing.md),
                   Column(
