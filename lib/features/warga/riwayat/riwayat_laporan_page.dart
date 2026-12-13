@@ -40,7 +40,7 @@ class _RiwayatLaporanPageState extends State<RiwayatLaporanPage> {
     return Scaffold(
       backgroundColor: SaberColors.surface,
       body: FutureBuilder<List<Report>>(
-        future: repo.laporanSaya('warga-1'),
+        future: repo.laporanSaya(repo.idPengguna),
         builder: (BuildContext context, AsyncSnapshot<List<Report>> snapshot) {
           final List<Report> semua = snapshot.data ?? const <Report>[];
           final List<Report> laporan =

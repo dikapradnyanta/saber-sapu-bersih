@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_router.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
@@ -21,7 +22,7 @@ class ProfilWargaPage extends StatelessWidget {
           const SaberPageHeader(judul: 'Profil'),
           Expanded(
             child: FutureBuilder<Profile?>(
-              future: repo.profil('warga-1'),
+              future: repo.profil(repo.idPengguna),
               builder: (BuildContext context, AsyncSnapshot<Profile?> snapshot) {
                 final Profile? profil = snapshot.data;
                 return ListView(
@@ -46,7 +47,14 @@ class ProfilWargaPage extends StatelessWidget {
                     ),
                     const SizedBox(height: SaberSpacing.xl),
                     OutlinedButton(
-                      onPressed: () {},
+                      onPressed: () async {
+                        await repo.keluar();
+                        if (!context.mounted) return;
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          SaberRoutes.login,
+                          (Route<void> _) => false,
+                        );
+                      },
                       child: const Text('Keluar'),
                     ),
                   ],

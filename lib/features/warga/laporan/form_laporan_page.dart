@@ -80,13 +80,16 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
     final SaberRepository repo = SaberScope.of(context);
     try {
       final Report laporan = await repo.kirimLaporan(
-        pelaporId: 'warga-1',
+        pelaporId: repo.idPengguna,
         lat: _titik.latitude,
         lon: _titik.longitude,
         keterangan: _keterangan.text.trim().isEmpty
             ? '$_jenis di ${_titik.latitude.toStringAsFixed(4)}, ${_titik.longitude.toStringAsFixed(4)}'
             : _keterangan.text.trim(),
-        alamat: 'Jl. Tukad Yeh Aya No. 42',
+        // shortcut: alamat memakai koordinat karena belum ada layanan
+        // geocoding. Upgrade kalau sudah ada pencarian alamat (Nominatim
+        // atau Maps API).
+        alamat: '${_titik.latitude.toStringAsFixed(4)}, ${_titik.longitude.toStringAsFixed(4)}',
         jenisSampah: _jenis,
         fotoUrl: _foto?.path,
         aiLabel: _saran == null ? null : verdictAiLabels[_saran!.verdict],

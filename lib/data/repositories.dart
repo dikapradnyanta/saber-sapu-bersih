@@ -96,8 +96,27 @@ abstract interface class SaberRepository {
   /// Semua kode undangan. Hanya admin yang boleh memanggilnya.
   Future<List<InviteCode>> daftarKodeUndangan();
 
-  /// Membuat kode undangan sekali pakai dan mengembalikan kodenya.
-  Future<String> buatKodeUndangan({required Duration masaBerlaku});
+  /// Membuat kode undangan dan mengembalikan kodenya.
+  Future<String> buatKodeUndangan({
+    required Duration masaBerlaku,
+    String? wilayah,
+    int kuota = 1,
+  });
+
+  /// Mengubah status kode undangan (dicabut atau diarsipkan).
+  Future<void> setStatusKodeUndangan({
+    required String kode,
+    required KodeStatus status,
+  });
+
+  /// Menghapus kode undangan.
+  Future<void> hapusKodeUndangan(String kode);
+
+  /// Menugaskan petugas untuk menangani sebuah laporan.
+  Future<void> tugaskanPetugas({
+    required String laporanId,
+    required String petugasId,
+  });
 
   /// Ringkasan untuk dashboard admin, null kalau bukan admin.
   Future<RingkasanAdmin?> ringkasanAdmin();

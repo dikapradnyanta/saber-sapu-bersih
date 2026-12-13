@@ -2,4 +2,7 @@
 <resources>
     <!-- Warna latar splash native, sama dengan primaryDark Saber. -->
     <color name="launch_background">#2F7A2A</color>
+
+    <!-- Latar ikon adaptif Android (logo Saber berwarna di atas putih). -->
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

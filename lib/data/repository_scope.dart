@@ -26,3 +26,11 @@ class SaberScope extends InheritedWidget {
   bool updateShouldNotify(SaberScope oldWidget) =>
       oldWidget.repository != repository;
 }
+
+/// Id pengguna yang sedang masuk.
+///
+/// Kosong kalau belum ada sesi. Layar yang butuh data milik pengguna sendiri
+/// memakai ini, bukan id yang ditulis manual.
+extension SaberPenggunaSaatIni on SaberRepository {
+  String get idPengguna => penggunaSaatIni?.id ?? '';
+}

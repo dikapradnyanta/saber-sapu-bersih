@@ -69,6 +69,7 @@ flutter:
   assets:
     - .env
     - assets/img/
+    - assets/fonts/
 
   # Font dibundel supaya tampilan tidak bergantung koneksi internet.
   fonts:

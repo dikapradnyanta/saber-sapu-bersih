@@ -1,337 +1,340 @@
 import 'package:flutter/material.dart';
 
+import '../../core/formatters.dart';
 import '../../core/theme.dart';
-import '../../core/widgets.dart';
 import '../../data/models.dart';
-
 import '../../data/repository_scope.dart';
+import 'admin_widgets.dart';
 
-/// Halaman Admin Web: Peninjauan Pengajuan Petugas (T35).
+/// Antrean pengajuan petugas: daftar di kiri, detail calon di kanan.
+///
+/// Sesuai desain Stitch "Pengajuan Petugas Admin".
 class AdminPengajuanPetugasPage extends StatefulWidget {
   const AdminPengajuanPetugasPage({super.key});
 
   @override
-  State<AdminPengajuanPetugasPage> createState() => _AdminPengajuanPetugasPageState();
+  State<AdminPengajuanPetugasPage> createState() =>
+      _AdminPengajuanPetugasPageState();
 }
 
 class _AdminPengajuanPetugasPageState extends State<AdminPengajuanPetugasPage> {
-  bool _isLoading = false;
-  String? _error;
-  List<PetugasApplication> _pengajuanList = [];
-  PengajuanStatus? _filterStatus;
-  PetugasApplication? _selectedPengajuan;
-  final TextEditingController _catatanController = TextEditingController();
+  late Future<List<PetugasApplication>> _pengajuan = _muat();
+  String _tab = 'Menunggu';
+  String? _terpilih;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _loadPengajuan();
-  }
-
-  Future<void> _loadPengajuan() async {
-    final repo = SaberScope.of(context);
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final List<PetugasApplication> daftar = await repo.daftarPengajuanPetugas();
-      setState(() {
-        _pengajuanList = daftar;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _prosesPengajuan(PetugasApplication item, PengajuanStatus keputusan) async {
-    final repo = SaberScope.of(context);
-    final String catatan = _catatanController.text.trim();
-
-    setState(() => _isLoading = true);
-
-    try {
-      await repo.prosesPengajuanPetugas(
-        pengajuanId: item.id,
-        status: keputusan,
-        catatanAdmin: catatan.isNotEmpty ? catatan : null,
-      );
-
-      _catatanController.clear();
-      setState(() {
-        _selectedPengajuan = null;
-      });
-      await _loadPengajuan();
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Pengajuan berhasil ${ keputusan == PengajuanStatus.disetujui ? 'disetujui' : 'ditolak' }')),
-        );
-      }
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _error = e.toString();
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memproses: $e')),
-        );
-      }
-    }
-  }
+  Future<List<PetugasApplication>> _muat() =>
+      SaberScope.of(context).daftarPengajuanPetugas();
 
   @override
   Widget build(BuildContext context) {
-    final filteredList = _filterStatus == null
-        ? _pengajuanList
-        : _pengajuanList.where((p) => p.status == _filterStatus).toList();
+    return FutureBuilder<List<PetugasApplication>>(
+      future: _pengajuan,
+      builder: (BuildContext context, AsyncSnapshot<List<PetugasApplication>> snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final List<PetugasApplication> semua = snapshot.data!;
+        final List<PetugasApplication> menunggu = semua
+            .where((PetugasApplication p) => p.status == PengajuanStatus.menunggu)
+            .toList();
+        final List<PetugasApplication> disetujui = semua
+            .where((PetugasApplication p) => p.status == PengajuanStatus.disetujui)
+            .toList();
+        final List<PetugasApplication> ditolak = semua
+            .where((PetugasApplication p) => p.status == PengajuanStatus.ditolak)
+            .toList();
 
-    return Scaffold(
-      backgroundColor: SaberColors.surface,
-      body: Row(
-        children: [
-          // Daftar Pengajuan di Kiri
-          Expanded(
-            flex: 3,
-            child: Padding(
-              padding: const EdgeInsets.all(SaberSpacing.pageMargin),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SaberPageHeader(
-                    judul: 'Pengajuan Petugas',
-                    subjudul: 'Tinjau dan setujui atau tolak permohonan pendaftaran petugas baru',
-                  ),
-                  const SizedBox(height: SaberSpacing.md),
-                  // Filter Status
-                  Row(
+        final List<PetugasApplication> tampil = switch (_tab) {
+          'Disetujui' => disetujui,
+          'Ditolak' => ditolak,
+          _ => menunggu,
+        };
+        final PetugasApplication? terpilih =
+            tampil.where((PetugasApplication p) => p.id == _terpilih).firstOrNull ??
+                (tampil.isEmpty ? null : tampil.first);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AdminPageHeader(
+              judul: 'Pengajuan Petugas',
+              deskripsi: 'Verifikasi berkas pendaftar sebelum meneruskan peran petugas.',
+            ),
+            const SizedBox(height: SaberSpacing.xl),
+            Wrap(
+              spacing: SaberSpacing.md,
+              children: [
+                ChoiceChip(
+                  label: Text('Menunggu Verifikasi (${menunggu.length})'),
+                  selected: _tab == 'Menunggu',
+                  onSelected: (_) => setState(() {
+                    _tab = 'Menunggu';
+                    _terpilih = null;
+                  }),
+                ),
+                ChoiceChip(
+                  label: Text('Petugas Aktif (${disetujui.length})'),
+                  selected: _tab == 'Disetujui',
+                  onSelected: (_) => setState(() {
+                    _tab = 'Disetujui';
+                    _terpilih = null;
+                  }),
+                ),
+                ChoiceChip(
+                  label: Text('Ditolak (${ditolak.length})'),
+                  selected: _tab == 'Ditolak',
+                  onSelected: (_) => setState(() {
+                    _tab = 'Ditolak';
+                    _terpilih = null;
+                  }),
+                ),
+              ],
+            ),
+            const SizedBox(height: SaberSpacing.lg),
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final Widget daftar = _DaftarPengajuan(
+                  pengajuan: tampil,
+                  terpilih: terpilih?.id,
+                  onPilih: (String id) => setState(() => _terpilih = id),
+                );
+                final Widget detail = _DetailPengajuan(
+                  pengajuan: terpilih,
+                  onRefresh: () => setState(() => _pengajuan = _muat()),
+                );
+                if (c.maxWidth < 1000) {
+                  return Column(
                     children: [
-                      _FilterChip(
-                        label: 'Semua',
-                        isSelected: _filterStatus == null,
-                        onTap: () => setState(() => _filterStatus = null),
+                      daftar,
+                      const SizedBox(height: SaberSpacing.lg),
+                      detail,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 7, child: daftar),
+                    const SizedBox(width: SaberSpacing.lg),
+                    Expanded(flex: 5, child: detail),
+                  ],
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DaftarPengajuan extends StatelessWidget {
+  const _DaftarPengajuan({
+    required this.pengajuan,
+    required this.terpilih,
+    required this.onPilih,
+  });
+
+  final List<PetugasApplication> pengajuan;
+  final String? terpilih;
+  final ValueChanged<String> onPilih;
+
+  @override
+  Widget build(BuildContext context) {
+    return AdminCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          if (pengajuan.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(SaberSpacing.xl),
+              child: Text('Tidak ada pengajuan pada tab ini.'),
+            )
+          else
+            for (final PetugasApplication p in pengajuan)
+              InkWell(
+                onTap: () => onPilih(p.id),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: p.id == terpilih
+                        ? SaberColors.primaryTint.withValues(alpha: 0.55)
+                        : null,
+                    border: const Border(
+                      bottom: BorderSide(color: SaberColors.border),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      AdminAvatar(nama: p.namaLengkap),
+                      const SizedBox(width: SaberSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.namaLengkap,
+                              style: SaberTypography.titleMd.copyWith(
+                                color: SaberColors.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              '${p.instansi} · ${formatWaktuRelatif(p.dibuatPada)}',
+                              style: SaberTypography.labelSm.copyWith(
+                                color: SaberColors.textVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: 'Menunggu',
-                        isSelected: _filterStatus == PengajuanStatus.menunggu,
-                        onTap: () => setState(() => _filterStatus = PengajuanStatus.menunggu),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: 'Disetujui',
-                        isSelected: _filterStatus == PengajuanStatus.disetujui,
-                        onTap: () => setState(() => _filterStatus = PengajuanStatus.disetujui),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: 'Ditolak',
-                        isSelected: _filterStatus == PengajuanStatus.ditolak,
-                        onTap: () => setState(() => _filterStatus = PengajuanStatus.ditolak),
+                      AdminChip(
+                        label: pengajuanStatusLabels[p.status]!,
+                        warna: switch (p.status) {
+                          PengajuanStatus.menunggu => SaberColors.statusDiangkut,
+                          PengajuanStatus.disetujui => SaberColors.statusSelesai,
+                          PengajuanStatus.ditolak => SaberColors.statusDitolak,
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: SaberSpacing.md),
-                  Expanded(
-                    child: _isLoading && _pengajuanList.isEmpty
-                        ? const Center(child: CircularProgressIndicator())
-                        : _error != null && _pengajuanList.isEmpty
-                            ? SaberEmptyState(judul: 'Gagal memuat', deskripsi: _error!, ikon: Icons.error)
-                            : filteredList.isEmpty
-                                ? const SaberEmptyState(
-                                    judul: 'Tidak ada pengajuan',
-                                    deskripsi: 'Belum ada pengajuan petugas dengan filter ini.',
-                                    ikon: Icons.inbox_outlined,
-                                  )
-                                : ListView.separated(
-                                    itemCount: filteredList.length,
-                                    separatorBuilder: (_, __) => const Divider(height: 1),
-                                    itemBuilder: (context, index) {
-                                      final p = filteredList[index];
-                                      final isSelected = _selectedPengajuan?.id == p.id;
-
-                                      Color statusColor = Colors.orange;
-                                      if (p.status == PengajuanStatus.disetujui) statusColor = Colors.green;
-                                      if (p.status == PengajuanStatus.ditolak) statusColor = Colors.red;
-
-                                      return ListTile(
-                                        selected: isSelected,
-                                        selectedTileColor: SaberColors.primary.withValues(alpha: 0.08),
-                                        onTap: () => setState(() {
-                                          _selectedPengajuan = p;
-                                          _catatanController.text = p.catatanAdmin ?? '';
-                                        }),
-                                        title: Text(
-                                          p.namaLengkap,
-                                          style: const TextStyle(fontWeight: FontWeight.bold),
-                                        ),
-                                        subtitle: Text('${p.instansi} • Telp: ${p.noHp}'),
-                                        trailing: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: statusColor.withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(4),
-                                            border: Border.all(color: statusColor),
-                                          ),
-                                          child: Text(
-                                            pengajuanStatusLabels[p.status] ?? p.status.name,
-                                            style: TextStyle(color: statusColor, fontSize: 12, fontWeight: FontWeight.bold),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const VerticalDivider(width: 1, color: SaberColors.border),
-          // Detail & Aksi di Kanan
-          Expanded(
-            flex: 2,
-            child: _selectedPengajuan == null
-                ? const Center(
-                    child: Text(
-                      'Pilih pengajuan di samping\nuntuk melihat detail.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: SaberColors.textSecondary),
-                    ),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(SaberSpacing.pageMargin),
-                    child: ListView(
-                      children: [
-                        Text(
-                          'Detail Pemohon',
-                          style: SaberTypography.titleLg.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: SaberSpacing.md),
-                        _DetailRow(label: 'Nama Lengkap', value: _selectedPengajuan!.namaLengkap),
-                        _DetailRow(label: 'Instansi', value: _selectedPengajuan!.instansi),
-                        _DetailRow(label: 'No. HP', value: _selectedPengajuan!.noHp),
-                        _DetailRow(label: 'No. Identitas', value: _selectedPengajuan!.noIdentitas),
-                        _DetailRow(label: 'Alasan', value: _selectedPengajuan!.alasan),
-                        const SizedBox(height: SaberSpacing.md),
-                        const Text('Dokumen Pendukung:', style: TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        _selectedPengajuan!.dokumenUrl != null
-                            ? Container(
-                                height: 150,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[200],
-                                  borderRadius: BorderRadius.circular(SaberRadius.md),
-                                  image: DecorationImage(
-                                    image: NetworkImage(_selectedPengajuan!.dokumenUrl!),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              )
-                            : const Text('Tidak ada dokumen yang dilampirkan.', style: TextStyle(color: SaberColors.textSecondary)),
-                        const SizedBox(height: SaberSpacing.lg),
-                        if (_selectedPengajuan!.status == PengajuanStatus.menunggu) ...[
-                          TextField(
-                            controller: _catatanController,
-                            decoration: const InputDecoration(
-                              labelText: 'Catatan Admin (Opsional untuk tolak/setuju)',
-                              border: OutlineInputBorder(),
-                            ),
-                            maxLines: 2,
-                          ),
-                          const SizedBox(height: SaberSpacing.md),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: FilledButton(
-                                  onPressed: () => _prosesPengajuan(
-                                    _selectedPengajuan!,
-                                    PengajuanStatus.ditolak,
-                                  ),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: SaberColors.statusDitolak,
-                                  ),
-                                  child: const Text('Tolak'),
-                                ),
-                              ),
-                              const SizedBox(width: SaberSpacing.md),
-                              Expanded(
-                                child: FilledButton(
-                                  onPressed: () => _prosesPengajuan(
-                                    _selectedPengajuan!,
-                                    PengajuanStatus.disetujui,
-                                  ),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: SaberColors.primary,
-                                  ),
-                                  child: const Text('Setujui'),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ] else ...[
-                          Container(
-                            padding: const EdgeInsets.all(SaberSpacing.md),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(SaberRadius.md),
-                            ),
-                            child: Text(
-                              'Pengajuan ini sudah diproses (${pengajuanStatusLabels[_selectedPengajuan!.status]}). Tidak dapat diubah kembali.',
-                              style: const TextStyle(fontWeight: FontWeight.w500, color: SaberColors.textSecondary),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.isSelected, required this.onTap});
+class _DetailPengajuan extends StatelessWidget {
+  const _DetailPengajuan({required this.pengajuan, required this.onRefresh});
 
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
+  final PetugasApplication? pengajuan;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: isSelected,
-      onSelected: (_) => onTap(),
-      selectedColor: SaberColors.primary,
-      labelStyle: TextStyle(color: isSelected ? Colors.white : SaberColors.textPrimary),
+    final PetugasApplication? p = pengajuan;
+    if (p == null) {
+      return const AdminCard(child: Text('Pilih pengajuan untuk melihat detailnya.'));
+    }
+    return AdminCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AdminAvatar(nama: p.namaLengkap, radius: 26),
+              const SizedBox(width: SaberSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.namaLengkap,
+                      style: SaberTypography.titleLg.copyWith(color: SaberColors.textPrimary),
+                    ),
+                    Text(
+                      '${p.instansi} · ${nomorPengajuan(p.id)}',
+                      style: SaberTypography.labelSm.copyWith(color: SaberColors.textVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SaberSpacing.lg),
+          _Baris(label: 'Nomor WhatsApp', nilai: p.noHp),
+          _Baris(label: 'Nomor Identitas', nilai: p.noIdentitas),
+          _Baris(label: 'Instansi', nilai: p.instansi),
+          _Baris(label: 'Alasan', nilai: p.alasan),
+          if (p.catatanAdmin != null)
+            _Baris(label: 'Catatan Admin', nilai: p.catatanAdmin!),
+          const SizedBox(height: SaberSpacing.md),
+          Row(
+            children: [
+              const Icon(Icons.folder_open_outlined, size: 18, color: SaberColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  p.dokumenUrl == null
+                      ? 'Dokumen belum dilampirkan.'
+                      : 'Dokumen pendaftar terlampir.',
+                  style: SaberTypography.labelSm.copyWith(color: SaberColors.textVariant),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SaberSpacing.lg),
+          if (p.status == PengajuanStatus.menunggu) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: AdminPrimaryButton(
+                    label: 'Terima Pengajuan',
+                    onPressed: () => _proses(context, PengajuanStatus.disetujui),
+                  ),
+                ),
+                const SizedBox(width: SaberSpacing.sm),
+                AdminOutlineButton(
+                  label: 'Tolak',
+                  warna: SaberColors.statusTerlambat,
+                  onPressed: () => _proses(context, PengajuanStatus.ditolak),
+                ),
+              ],
+            ),
+          ] else
+            AdminChip(
+              label: pengajuanStatusLabels[p.status]!,
+              warna: switch (p.status) {
+                PengajuanStatus.menunggu => SaberColors.statusDiangkut,
+                PengajuanStatus.disetujui => SaberColors.statusSelesai,
+                PengajuanStatus.ditolak => SaberColors.statusDitolak,
+              },
+            ),
+        ],
+      ),
     );
+  }
+
+  Future<void> _proses(BuildContext context, PengajuanStatus status) async {
+    final PetugasApplication p = pengajuan!;
+    await SaberScope.of(context).prosesPengajuanPetugas(
+      pengajuanId: p.id,
+      status: status,
+    );
+    onRefresh();
   }
 }
 
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+class _Baris extends StatelessWidget {
+  const _Baris({required this.label, required this.nilai});
 
   final String label;
-  final String value;
+  final String nilai;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 120, child: Text(label, style: const TextStyle(color: SaberColors.textSecondary))),
-          Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600))),
+          SizedBox(
+            width: 140,
+            child: Text(
+              label,
+              style: SaberTypography.labelSm.copyWith(color: SaberColors.textVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              nilai,
+              style: SaberTypography.bodyMd.copyWith(color: SaberColors.textPrimary),
+            ),
+          ),
         ],
       ),
     );

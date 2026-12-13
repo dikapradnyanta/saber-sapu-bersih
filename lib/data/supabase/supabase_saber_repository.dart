@@ -175,6 +175,7 @@ class SupabaseSaberRepository implements SaberRepository {
           : DateTime.parse(baris['selesai_pada'] as String).toLocal(),
       aiLabel: baris['ai_label'] as String?,
       aiSkor: (baris['ai_skor'] as num?)?.toDouble(),
+      petugasId: baris['petugas_id'] as String?,
     );
   }
 
@@ -491,16 +492,66 @@ class SupabaseSaberRepository implements SaberRepository {
               dipakaiPada: b['dipakai_pada'] == null
                   ? null
                   : DateTime.parse(b['dipakai_pada'] as String).toLocal(),
+              wilayah: b['wilayah'] as String?,
+              kuota: (b['kuota'] as num?)?.toInt() ?? 1,
+              terpakai: (b['terpakai'] as num?)?.toInt() ?? 0,
+              status: _statusKode(b['status'] as String?),
             ))
         .toList();
   }
 
+  KodeStatus _statusKode(String? teks) => switch (teks) {
+        'dicabut' => KodeStatus.dicabut,
+        'arsip' => KodeStatus.arsip,
+        _ => KodeStatus.aktif,
+      };
+
   @override
-  Future<String> buatKodeUndangan({required Duration masaBerlaku}) async {
-    final int jam = masaBerlaku.inHours;
-    final String kode =
-        await _client.rpc('buat_kode_undangan', params: {'p_berlaku_jam': jam});
+  Future<String> buatKodeUndangan({
+    required Duration masaBerlaku,
+    String? wilayah,
+    int kuota = 1,
+  }) async {
+    final String kode = await _client.rpc(
+      'buat_kode_undangan',
+      params: {
+        'p_wilayah': wilayah,
+        'p_kuota': kuota,
+        'p_berlaku_jam': masaBerlaku.inHours,
+      },
+    );
     return kode;
+  }
+
+  @override
+  Future<void> setStatusKodeUndangan({
+    required String kode,
+    required KodeStatus status,
+  }) async {
+    await _client
+        .from('invite_codes')
+        .update({'status': switch (status) {
+            KodeStatus.aktif => 'aktif',
+            KodeStatus.dicabut => 'dicabut',
+            KodeStatus.arsip => 'arsip',
+          }})
+        .eq('kode', kode);
+  }
+
+  @override
+  Future<void> hapusKodeUndangan(String kode) async {
+    await _client.from('invite_codes').delete().eq('kode', kode);
+  }
+
+  @override
+  Future<void> tugaskanPetugas({
+    required String laporanId,
+    required String petugasId,
+  }) async {
+    await _client.rpc(
+      'tugaskan_petugas',
+      params: {'p_laporan': laporanId, 'p_petugas': petugasId},
+    );
   }
 
   @override
