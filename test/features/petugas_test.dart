@@ -15,6 +15,19 @@ void main() {
     clock: () => now,
   );
 
+  /// Repo dengan sesi warga aktif, supaya layar tahu data milik siapa.
+  Future<FakeSaberRepository> buildMasuk({
+    bool demo = false,
+    bool jamAsli = false,
+  }) async {
+    final FakeSaberRepository repo = FakeSaberRepository(
+      demo: demo,
+      clock: jamAsli ? DateTime.now : () => now,
+    );
+    await repo.masuk(email: 'warga@saber.id', sandi: 'apapun');
+    return repo;
+  }
+
   Widget bungkus({required FakeSaberRepository repo, required Widget anak}) => SaberScope(
     repository: repo,
     child: MaterialApp(theme: buildSaberTheme(), home: anak),
@@ -98,7 +111,7 @@ void main() {
     testWidgets('status menunggu tampil di layar verifikasi',
         (WidgetTester tester) async {
       await tester.pumpWidget(
-        bungkus(repo: build(demo: true), anak: const StatusVerifikasiPage()),
+        bungkus(repo: await buildMasuk(demo: true), anak: const StatusVerifikasiPage()),
       );
       await tester.pumpAndSettle();
 
@@ -115,7 +128,7 @@ void main() {
       // Pengelompokan memakai jam asli, jadi repo juga memakai jam asli.
       await tester.pumpWidget(
         bungkus(
-          repo: FakeSaberRepository(demo: true),
+          repo: await buildMasuk(demo: true, jamAsli: true),
           anak: const NotifikasiPage(),
         ),
       );
@@ -128,7 +141,7 @@ void main() {
     testWidgets('tandai dibaca tidak melempar error', (WidgetTester tester) async {
       await tester.pumpWidget(
         bungkus(
-          repo: FakeSaberRepository(demo: true),
+          repo: await buildMasuk(demo: true, jamAsli: true),
           anak: const NotifikasiPage(),
         ),
       );

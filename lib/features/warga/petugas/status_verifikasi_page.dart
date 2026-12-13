@@ -21,7 +21,7 @@ class StatusVerifikasiPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: SaberColors.surface,
       body: FutureBuilder<PetugasApplication?>(
-        future: repo.pengajuanPetugas('warga-1'),
+        future: repo.pengajuanPetugas(repo.idPengguna),
         builder: (
           BuildContext context,
           AsyncSnapshot<PetugasApplication?> snapshot,

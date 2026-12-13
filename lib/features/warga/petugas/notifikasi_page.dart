@@ -4,6 +4,7 @@ import '../../../core/formatters.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
+import '../../../data/repositories.dart';
 import '../../../data/repository_scope.dart';
 
 /// Daftar notifikasi dalam aplikasi (T32).
@@ -20,11 +21,14 @@ class NotifikasiPage extends StatefulWidget {
 class _NotifikasiPageState extends State<NotifikasiPage> {
   late Future<List<Notifikasi>> _daftar = _muat();
 
-  Future<List<Notifikasi>> _muat() =>
-      SaberScope.of(context).daftarNotifikasi('warga-1');
+  Future<List<Notifikasi>> _muat() {
+    final SaberRepository repo = SaberScope.of(context);
+    return repo.daftarNotifikasi(repo.idPengguna);
+  }
 
   Future<void> _tandaiDibaca() async {
-    await SaberScope.of(context).tandaiNotifikasiDibaca('warga-1');
+    final SaberRepository repo = SaberScope.of(context);
+    await repo.tandaiNotifikasiDibaca(repo.idPengguna);
     if (!mounted) return;
     setState(() {
       _daftar = _muat();

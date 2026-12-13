@@ -22,6 +22,7 @@ void main() {
 
   testWidgets('Riwayat menampilkan laporan yang ada', (WidgetTester tester) async {
     final FakeSaberRepository repo = FakeSaberRepository(demo: true);
+    await repo.masuk(email: 'warga@saber.id', sandi: 'apapun');
     await tester.pumpWidget(
       bungkus(repo: repo, anak: const RiwayatLaporanPage()),
     );

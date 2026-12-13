@@ -66,7 +66,10 @@ class _AktivasiPetugasPageState extends State<AktivasiPetugasPage> {
 
     setState(() => _memproses = true);
     final SaberRepository repo = SaberScope.of(context);
-    final bool sah = await repo.pakaiKodeUndangan(kode: kode, userId: 'warga-1');
+    final bool sah = await repo.pakaiKodeUndangan(
+      kode: kode,
+      userId: repo.idPengguna,
+    );
     if (!mounted) return;
     setState(() => _memproses = false);
 
@@ -107,7 +110,7 @@ class _AktivasiPetugasPageState extends State<AktivasiPetugasPage> {
     final SaberRepository repo = SaberScope.of(context);
     try {
       await repo.ajukanPetugas(
-        userId: 'warga-1',
+        userId: repo.idPengguna,
         namaLengkap: _nama.text.trim(),
         instansi: _instansi.text.trim(),
         noHp: _noHp.text.trim(),
