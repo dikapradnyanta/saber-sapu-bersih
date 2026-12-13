@@ -1,13 +1,18 @@
 # Selisih UI: Stitch vs Implementasi Saat Ini
 
-Dokumen ini dipakai sebagai bahan revisi bersama. **Belum ada perbaikan yang
-dikerjakan** — daftar di bawah hanya bukti selisih.
+Dokumen ini dipakai sebagai bahan revisi bersama.
 
 - Sumber desain: Stitch project `12279516380436188162` (mobile 390×884,
   desktop 1280×1024).
 - Implementasi yang dibandingkan: branch `staging` (commit `5818917`).
 - Cara cek ulang: jalankan app (`flutter run` / `flutter build web`) lalu
   bandingkan dengan layar Stitch yang/node id-nya disebut.
+
+> Status per 13 Des 2026: seluruh layar **Admin Web** sudah dibangun ulang
+> mengikuti desain Stitch di branch `feature/admin-web-panel`. Daftar selisih
+> di bawah dipakai sebagai*rangkuman kondisi awal*, bukan daftar kerjaan
+> yang masih terbuka. Sisa yang belum dikerjakan ada di bagian
+> "Yang belum dikerjakan".
 
 ## Admin Web (scope Krysna)
 
@@ -43,3 +48,35 @@ dan `daftarProfil()` dipanggil sebagai `FutureBuilder`.
 - Tombol **Keluar** di Profil Warga sudah menyambungkan ke `repo.keluar()` lalu
   kembali ke layar login.
 - Alamat pada form laporan memakai koordinat (belum ada layanan geocoding).
+
+## Yang sudah dikerjakan di sisi admin web
+
+- Panel admin dibangun ulang: sidebar grup **MENU** (Ringkasan, Laporan Masuk,
+  Pengajuan Petugas, Kode Undangan, Analitik Wilayah) dan **UMUM**
+  (Pengaturan, Bantuan, Keluar), plus topbar pencarian, notifikasi, identitas
+  admin, dan kartu unduh aplikasi petugas.
+- **Dashboard**: 4 KPI (Total Laporan, Laporan Tuntas, Sedang Diangkut,
+  Terlambat >48j), grafik laporan mingguan, kartu Eskalasi Pos, kartu Kode
+  Aktif, pengajuan petugas dengan aksi Terima/Tolak, gauge Progres
+  Penanganan, dan Rata-rata Respons.
+- **Laporan Masuk**: filter status + kecamatan, tabel laporan, panel inspector
+  kanan untuk foto, detail, dan penugasan petugas.
+- **Pengajuan Petugas**: antrean + detail pendaftar dengan Terima/Tolak.
+- **Kode Undangan**: generator (wilayah, kuota, masa berlaku) dan daftar kode
+  dengan aksi salin, cabut, arsip, hapus.
+- **Analitik Wilayah**: KPI, performa per kecamatan, peta sebaran titik, dan
+  petugas paling responsif.
+- **Peta Eskalasi**, **Pengaturan**, dan **Bantuan** sudah ada di menu.
+- **Login Web Admin** layar khusus; build web diarahkan ke panel admin.
+- Data: `invite_codes` dapat wilayah/kuota/status, `reports` dapat
+  `petugas_id`; migrasi `007` menambah RPC `tugaskan_petugas` dan
+  `buat_kode_undangan(wilayah, kuota)`.
+
+## Yang belum dikerjakan
+
+- Pemetaan borough masih kasar per kuadran koordinat karena tabel laporan
+  belum punya kolom wilayah (lihat `shortcut` di `lib/features/admin/admin_stats.dart`).
+- Topbar admin belum punya pencarian sungguhan, dan tombol pesan/notifikasi
+  belum membuka apa pun.
+- Pengaturan admin belum tersimpan ke server, hanya state di perangkat.
+- Halaman warga (Profil, Lupa Kata Sandi) masih beda dari desain Stitch.
