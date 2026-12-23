@@ -26,11 +26,11 @@ Nilai warna di bawah adalah perkiraan dari gambar referensi. Sesuaikan lewat col
 
 | Peran | Nama token | Perkiraan hex | Pemakaian |
 |---|---|---|---|
-| Latar promosi / splash | `brandBackground` | `#5AB13C` | Latar luar, kanvas presentasi |
-| Primary | `primary` | `#4A9A2C` | Tombol utama, link, ikon aktif |
-| Primary gelap | `primaryDark` | `#2F7A2A` | Teks di atas tombol terang, state ditekan |
+| Latar promosi / splash | `brandBackground` | `#03AB12` | Latar luar, kanvas presentasi |
+| Primary | `primary` | `#03AB12` | Tombol utama, link, ikon aktif |
+| Primary gelap | `primaryDark` | `#03AB12` | Teks di atas tombol terang, state ditekan |
 | Aksen teal | `accent` | `#1F8C7A` | Indikator halaman aktif, badge kecil |
-| Hijau muda (tint) | `primaryTint` | `#EAF5E3` | Latar chip, tombol "Learn more", lingkaran ilustrasi |
+| Hijau muda (tint) | `primaryTint` | `#E4F8E6` | Latar chip, tombol "Learn more", lingkaran ilustrasi |
 | Permukaan | `surface` | `#FFFFFF` | Kartu, layar |
 | Teks utama | `textPrimary` | `#1F2937` | Judul, isi input |
 | Teks sekunder | `textSecondary` | `#9AA1AD` | Subjudul, placeholder, label |
@@ -48,7 +48,7 @@ Selaraskan dengan status di Task Tracker dan Dashboard.
 | Dilaporkan | Biru `#3B82F6` |
 | Diverifikasi | Teal `#1F8C7A` |
 | Diangkut | Oranye `#F59E0B` |
-| Selesai | Hijau `#4A9A2C` |
+| Selesai | Hijau `#03AB12` |
 | Ditolak | Abu `#9AA1AD` |
 | Terlambat (tanda) | Merah `#DC2626` |
 
@@ -56,7 +56,7 @@ Selaraskan dengan status di Task Tracker dan Dashboard.
 
 - Latar layar `#12170F`, permukaan kartu `#1C2418`.
 - Teks utama `#F3F6F1`, teks sekunder `#8C9786`.
-- Primary tetap hijau, naikkan sedikit kecerahannya (`#5DB83B`) agar terbaca.
+- Primary tetap hijau `#03AB12`; di mode gelap naikkan sedikit kecerahannya (`#3FD82A`) agar terbaca.
 - Border `#2C3627`.
 
 ---
@@ -170,8 +170,8 @@ Aturan:
 final saberTheme = ThemeData(
   useMaterial3: true,
   colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFF4A9A2C),
-    primary: const Color(0xFF4A9A2C),
+    seedColor: const Color(0xFF03AB12),
+    primary: const Color(0xFF03AB12),
     secondary: const Color(0xFF1F8C7A),
     surface: Colors.white,
   ),
@@ -191,7 +191,7 @@ final saberTheme = ThemeData(
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(28),
-      borderSide: const BorderSide(color: Color(0xFF4A9A2C), width: 1.5),
+      borderSide: const BorderSide(color: Color(0xFF03AB12), width: 1.5),
     ),
   ),
 );

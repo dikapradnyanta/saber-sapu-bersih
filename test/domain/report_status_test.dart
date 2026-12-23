@@ -32,4 +32,23 @@ void main() {
       expect(canTransition(ReportStatus.selesai, ReportStatus.selesai), isFalse);
     });
   });
+
+  group('nextStatuses', () {
+    test('mengembalikan daftar status tujuan yang valid saja', () {
+      expect(
+        nextStatuses(ReportStatus.dilaporkan),
+        {ReportStatus.diverifikasi, ReportStatus.ditolak},
+      );
+      expect(
+        nextStatuses(ReportStatus.diverifikasi),
+        {ReportStatus.diangkut, ReportStatus.ditolak},
+      );
+      expect(
+        nextStatuses(ReportStatus.diangkut),
+        {ReportStatus.selesai, ReportStatus.ditolak},
+      );
+      expect(nextStatuses(ReportStatus.selesai), isEmpty);
+      expect(nextStatuses(ReportStatus.ditolak), isEmpty);
+    });
+  });
 }

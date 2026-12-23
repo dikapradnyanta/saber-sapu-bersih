@@ -140,6 +140,10 @@ Prinsip utama:
    ```
    Jangan pernah memasukkan `service_role` key ke aplikasi atau repositori.
 
+   Tanpa `.env` yang terisi, aplikasi jalan dengan data in-memory (mode demo).
+   Dengan `.env` terisi, aplikasi memakai Supabase sungguhan: akun, laporan,
+   pengajuan petugas, dan kode undangan dibaca dan ditulis ke database.
+
 5. **Jalankan aplikasi**
    ```bash
    flutter run
@@ -148,6 +152,13 @@ Prinsip utama:
    ```bash
    flutter run -d chrome
    ```
+
+### Akun uji
+
+Tiga akun uji dibuat manual di Dashboard Supabase (Authentication > Users >
+Add user, centang auto confirm). Email, kata sandi, dan cara menetapkan
+peran admin ada di [supabase/README.md](supabase/README.md); jangan pernah
+menuliskan kredensial di repo ini.
 
 ### Menjalankan tes
 ```bash
@@ -161,6 +172,38 @@ Tiga contoh uji yang harus lulus di Dart maupun SQL:
 | Jarak 33 m, selisih 2 jam | Duplikat |
 | Jarak 111 m | Bukan duplikat |
 | 48 jam sejak dibuat | Terlambat (47 jam 59 menit belum) |
+
+---
+
+## Deploy Web Admin ke Vercel
+
+Deploy otomatis: setiap `push` ke `main` membangun web admin lalu menerbitkannya
+ke Vercel (proyek `saber`, tim `dhika26550-8235s-projects`).
+
+| Secret GitHub | Isi |
+|---|---|
+| `VERCEL_TOKEN` | Token Vercel (deploy + link proyek) |
+| `SUPABASE_URL` | URL proyek Supabase |
+| `SUPABASE_ANON_KEY` | Anon key (publishable) Supabase |
+
+Alurnya (`.github/workflows/deploy-web.yml`):
+
+```bash
+flutter build web --release \
+  --dart-define=SUPABASE_URL=$SUPABASE_URL \
+  --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+vercel deploy build/web --prod
+```
+
+Vercel mengabaikan berkas titik, jadi `.env` tidak bisa ikut ter-deploy.
+Nilai Supabase untuk web diunci lewat `--dart-define` (lihat `lib/core/app_env.dart`).
+
+Deploy manual (butuh Vercel CLI):
+
+```bash
+flutter build web --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+vercel deploy build/web --prod
+```
 
 ---
 

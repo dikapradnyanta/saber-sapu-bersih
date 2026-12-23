@@ -1,10 +1,13 @@
 # Dokumentasi
 
 - [Tech stack](tech-stack.md) - daftar teknologi, versi, dan alasannya.
+- [Struktur folder](struktur-folder.md) - lapisan kode Saber dan aturan maintenansinya.
 - [Desain layar](desain-layar.md) - pemetaan layar Google Stitch ke tugas.
 - [Panduan gaya](../design.md) - warna, tipografi, radius, dan jarak.
 - [Tangkapan layar](screenshot/) - tangkapan layar fitur di folder `screenshot/`.
 - [Logo aplikasi](fitur/logo-aplikasi.md) - aset logo, varian warna, dan ikon app.
+- [Alamat asli di header beranda](fitur/alamat-header-beranda.md) - lokasi GPS di beranda dan cache alamat terakhir.
+- [Stabilisasi fitur](fitur/stabilisasi-fitur.md) - backend terhubung, alur peran, dan admin web.
 
 ## Alur kerja Git
 

@@ -33,7 +33,7 @@ Satu aplikasi Flutter melayani tiga peran (warga, petugas, dan admin), data disi
 | Aturan bisnis | lib/domain (Dart murni) | Haversine, status, duplikat, Terlambat, poin; sudah ditulis dengan unit test |
 | Admin web | Flutter Web, kode yang sama dengan aplikasi HP | Ringkasan jumlah petugas dan kontributor, persetujuan pengajuan petugas, kode undangan |
 
-Struktur folder: lib/domain (aturan), lib/data (akses Supabase), lib/features/warga, lib/features/petugas, lib/features/peringkat.
+Struktur folder: lib/models (data), lib/services (akses data dan layanan), lib/domain (aturan), lib/screens (layar), lib/widgets (widget bersama), lib/state (state management), lib/core (tema dan format).
 
 ## **Onboarding, peran, dan admin web**
 

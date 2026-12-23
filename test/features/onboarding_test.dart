@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/features/warga/onboarding/onboarding_page.dart';
+import 'package:saber/screens/warga/onboarding/onboarding_page.dart';
 
 void main() {
   /// Setara ukuran layar desain di Stitch (390 x 884).
