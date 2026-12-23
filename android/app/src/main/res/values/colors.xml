@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Warna latar splash native, sama dengan primaryDark Saber. -->
-    <color name="launch_background">#2F7A2A</color>
+    <!-- Warna latar splash native, hijau Saber #03AB12. -->
+    <color name="launch_background">#03AB12</color>
 
-    <!-- Latar ikon adaptif Android (logo Saber berwarna di atas putih). -->
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Latar ikon adaptif Android, sama dengan hijau Saber. -->
+    <color name="ic_launcher_background">#03AB12</color>
 </resources>

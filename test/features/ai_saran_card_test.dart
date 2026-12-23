@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber/features/petugas/widgets/ai_saran_card.dart';
+import 'package:saber/screens/petugas/widgets/ai_saran_card.dart';
 
 void main() {
   Widget bungkus({String? label, double? skor}) => MaterialApp(

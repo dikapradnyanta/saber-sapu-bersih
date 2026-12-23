@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber/data/models.dart';
+import 'package:saber/models.dart';
 import 'package:saber/domain/report_status.dart';
-import 'package:saber/features/admin/admin_stats.dart';
+import 'package:saber/screens/admin/admin_stats.dart';
 
 Report buatLaporan({
   required String id,

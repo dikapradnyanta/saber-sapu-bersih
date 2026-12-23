@@ -27,11 +27,11 @@ Aturan baru di `lib/domain/`:
 
 Lapisan data baru:
 
-- `lib/data/models.dart`: `Profile`, `Report`, `ReportStatusLog`, `UserRole`.
-- `lib/data/repositories.dart`: interface `SaberRepository` + exception
+- `lib/models.dart`: `Profile`, `Report`, `ReportStatusLog`, `UserRole`.
+- `lib/services/repositories.dart`: interface `SaberRepository` + exception
   `DuplicateReportException` dan `InvalidStatusTransitionException`.
-- `lib/data/fake/fake_saber_repository.dart`: implementasi in-memory.
-- `lib/data/repository_factory.dart`: satu titik ganti sumber data.
+- `lib/services/fake/fake_saber_repository.dart`: implementasi in-memory.
+- `lib/services/repository_factory.dart`: satu titik ganti sumber data.
 
 ## Perubahan Backend
 
@@ -55,7 +55,7 @@ Data contoh hanya boleh hidup di memori Dart (`FakeSaberRepository`).
 2. `flutter analyze` - harus tanpa masalah.
 3. Cek kosong: jalankan dengan `--dart-define=DEMO_MODE=false`, aplikasi tidak
    boleh menampilkan baris data contoh.
-4. Cek titik ganti: `lib/data/repository_factory.dart` adalah satu-satunya
+4. Cek titik ganti: `lib/services/repository_factory.dart` adalah satu-satunya
    tempat yang memilih sumber data.
 
 ## Catatan

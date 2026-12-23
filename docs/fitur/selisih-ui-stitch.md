@@ -34,7 +34,8 @@ Sidebar saat ini hanya memuat: **Ringkasan**, **Kode Undangan**,
 
 | Layar Stitch | Yang sudah ada | Yang belum ada / beda |
 | --- | --- | --- |
-| Profil Warga | Kartu identitas (nama, peran, poin) | Baris statistik, blok **Data Diri & Alamat**, aksi **Ganti Peran ke Petugas**, **Status Laporan**, **Panduan Pelaporan**, **Tentang Saber v1.0.0**, tombol **Keluar dari Akun** |
+| Profil Warga | Kartu identitas (nama, peran, poin) | ~~Baris statistik, blok **Data Diri & Alamat**, aksi **Ganti Peran ke Petugas**, **Status Laporan**, **Panduan Pelaporan**, **Tentang Saber v1.0.0**, tombol **Keluar dari Akun**~~ — semua sudah ada (lihat `perbaikan-warga-ui.md`); yang tersisa hanya layar "Data Diri & Alamat" dan "Panduan Pelaporan" yang masih dialog |
+| Peringkat Warga | Daftar peringkat | ~~Layout Stitch belum diikuti~~ — panggung tiga teratas, lembar putih, dan baris "Posisi Kamu" sudah ada; tab periode memakai agregasi mingguan/bulanan dari server |
 | Lupa Kata Sandi | Formulir ada | Belum terhubung ke Supabase `resetPasswordForEmail` |
 
 Catatan tambahan yang ditemukan saat cek: membuka `/admin` tanpa sesi admin
@@ -75,8 +76,9 @@ dan `daftarProfil()` dipanggil sebagai `FutureBuilder`.
 ## Yang belum dikerjakan
 
 - Pemetaan borough masih kasar per kuadran koordinat karena tabel laporan
-  belum punya kolom wilayah (lihat `shortcut` di `lib/features/admin/admin_stats.dart`).
+  belum punya kolom wilayah (lihat `shortcut` di `lib/screens/admin/admin_stats.dart`).
 - Topbar admin belum punya pencarian sungguhan, dan tombol pesan/notifikasi
   belum membuka apa pun.
 - Pengaturan admin belum tersimpan ke server, hanya state di perangkat.
-- Halaman warga (Profil, Lupa Kata Sandi) masih beda dari desain Stitch.
+- Halaman warga (Profil, Peringkat) sudah mengikuti desain Stitch; yang
+  tersisa Lupa Kata Sandi yang belum terhubung ke `resetPasswordForEmail`.

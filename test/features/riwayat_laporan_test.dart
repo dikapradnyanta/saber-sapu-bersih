@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/repository_scope.dart';
-import 'package:saber/features/warga/riwayat/riwayat_laporan_page.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/services/repository_scope.dart';
+import 'package:saber/screens/warga/riwayat/riwayat_laporan_page.dart';
 
 void main() {
   Widget bungkus({required FakeSaberRepository repo, required Widget anak}) => SaberScope(

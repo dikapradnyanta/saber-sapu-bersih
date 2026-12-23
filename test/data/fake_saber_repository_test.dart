@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/models.dart';
-import 'package:saber/data/repositories.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/models.dart';
+import 'package:saber/services/repositories.dart';
 import 'package:saber/domain/report_status.dart';
 
 void main() {
@@ -86,7 +86,8 @@ void main() {
 
       expect(selesai.status, ReportStatus.selesai);
       expect(selesai.selesaiPada, isNotNull);
-      expect((await repo.profil('warga-1'))!.poin, 30);
+      // Poin awal `warga-1` di mode demo adalah 120, lalu +10 saat selesai.
+      expect((await repo.profil('warga-1'))!.poin, 130);
       expect((await repo.statusLog(aktif.id)).length, 3);
     });
   });

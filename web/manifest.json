@@ -1,11 +1,11 @@
 {
-    "name": "Saber",
-    "short_name": "Saber",
+    "name": "SaBer",
+    "short_name": "SaBer",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#2F7A2A",
-    "theme_color": "#2F7A2A",
-    "description": "Saber - Sapu Bersih Sampah Liar",
+    "background_color": "#03AB12",
+    "theme_color": "#03AB12",
+    "description": "SaBer - Sapu Bersih Sampah Liar",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

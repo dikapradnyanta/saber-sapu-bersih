@@ -7,6 +7,7 @@ File	Task	Isi
 `migrations/20261212000004_rls.sql`	T11	hak kolom + RLS per peran
 `migrations/20261212000005_triggers.sql`	T16, T22, T25	duplikat, tolak loncat status, log, poin, view papan_peringkat
 `migrations/20261212000006_admin_undangan.sql`	T27	pengajuan petugas, kode undangan, fungsi admin, view ringkasan_admin
+`migrations/20261212000007_admin_panel.sql`	T33-T35	kolom wilayah/kuota/terpakai/status pada invite_codes, petugas_id pada reports, RPC buat_kode_undangan(p_wilayah, p_kuota, p_berlaku_jam) & tugaskan_petugas
 `tests/007_tes.sql`	T12, T43	skrip uji RLS, trigger, paritas (tidak meninggalkan data)
 `tests/admin_test.sql`	T27, T28, T30	skrip uji alur admin, pengajuan petugas, dan kode undangan (tidak meninggalkan data)
 Langkah manual di Dashboard
@@ -30,7 +31,7 @@ Insert laporan cukup kirim: `foto_path, keterangan, latitude, longitude` (serta 
 Ubah status (petugas): `update reports set status = ...`. Hanya kolom `status` yang bisa diubah dari app.
 Kode error (`error.code`): `SB001` duplikat, `SB002` loncat status, `SB010` belum login, `SB011` kode tidak valid, `SB012` kode sudah dipakai, `SB013` kode kedaluwarsa, `SB014` akun bukan warga, `SB020` bukan admin, `SB021` pengajuan sudah diproses.
 Terlambat: baca dari view `laporan_dengan_status` (kolom `terlambat`), tidak disimpan di tabel.
-RPC: `pakai_kode_undangan(p_kode)`, `buat_kode_undangan(p_berlaku_jam)`, `setujui_pengajuan(p_id, p_catatan)`, `tolak_pengajuan(p_id, p_catatan)`.
+RPC: `pakai_kode_undangan(p_kode)`, `buat_kode_undangan(p_wilayah, p_kuota, p_berlaku_jam)`, `tugaskan_petugas(p_laporan, p_petugas)`, `setujui_pengajuan(p_id, p_catatan)`, `tolak_pengajuan(p_id, p_catatan)`.
 View: `papan_peringkat` (T26), `ringkasan_admin` (T33, hanya admin yang dapat baris).
 Realtime: `petugas_applications` sudah masuk publikasi realtime (T32).
 Aturan yang sudah diselaraskan dengan Dart

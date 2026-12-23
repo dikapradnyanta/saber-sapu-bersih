@@ -40,6 +40,7 @@ Dokumen ini menyebut seluruh teknologi yang dipakai Saber, alasan pilihannya, da
 | `image_picker` | Ambil foto sampah dari kamera atau galeri |
 | `google_mlkit_image_labeling` | Deteksi jenis sampah di perangkat (saran saja, tidak pernah menentukan status) |
 | `flutter_dotenv` | Membaca `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari `.env` |
+| `shared_preferences` | Menyimpan alamat terakhir yang berhasil dideteksi di header beranda |
 | `cupertino_icons` | Ikon bawaan Flutter |
 | `flutter_lints` (dev) | Linter bawaan `flutter create` |
 

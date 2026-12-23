@@ -61,9 +61,9 @@ Sudah tersedia dan sudah dipakai aplikasi (dibundel di `assets/fonts/`):
 
 | Bagian | Placeholder di kode | Placeholder di Stitch |
 |---|---|---|
-| Latar header | `SaberHeaderBackground` (gradasi hijau polos + scrim) di `lib/core/widgets.dart` | `saber_splash_leaf_bg.jpg` + scrim `primary-dark/80` |
-| Foto laporan dan baris daftar | `SaberPhotoPlaceholder` (kotak putih + ikon kamera) di `lib/core/widgets.dart` | foto unggahan (`saber_svc_report.jpg` / `saber_onboard_track.jpg`) |
-| Ilustrasi onboarding | `SaberIllustrationView` (gambar `CustomPaint`) di `lib/core/widgets.dart` | `saber_onboard_report.jpg`, `saber_onboard_track.jpg`, `saber_onboard_points.jpg` |
+| Latar header | `SaberHeaderBackground` (gradasi hijau polos + scrim) di `lib/widgets.dart` | `saber_splash_leaf_bg.jpg` + scrim `primary-dark/80` |
+| Foto laporan dan baris daftar | `SaberPhotoPlaceholder` (kotak putih + ikon kamera) di `lib/widgets.dart` | foto unggahan (`saber_svc_report.jpg` / `saber_onboard_track.jpg`) |
+| Ilustrasi onboarding | `SaberIllustrationView` (gambar `CustomPaint`) di `lib/widgets.dart` | `saber_onboard_report.jpg`, `saber_onboard_track.jpg`, `saber_onboard_points.jpg` |
 | Siluet botani kaki splash | Tidak ada | `uploads/gemini_generated_image_v37hjjv37hjjv37h-1bc712.jpg` |
 
 Semua placeholder ditandai dengan komentar `PLACEHOLDER:` di kode, supaya

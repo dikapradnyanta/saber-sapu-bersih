@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber/core/widgets.dart';
-import 'package:saber/features/warga/onboarding/onboarding_page.dart';
+import 'package:saber/widgets.dart';
+import 'package:saber/screens/warga/onboarding/onboarding_page.dart';
 
 void main() {
   testWidgets('halaman onboarding memuat gelombang', (WidgetTester tester) async {
