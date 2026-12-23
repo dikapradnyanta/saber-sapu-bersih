@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/models.dart';
-import 'package:saber/data/repositories.dart';
-import 'package:saber/data/repository_scope.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/models.dart';
+import 'package:saber/services/repositories.dart';
+import 'package:saber/services/repository_scope.dart';
 import 'package:saber/domain/report_status.dart';
-import 'package:saber/features/petugas/peta_laporan_petugas_page.dart';
+import 'package:saber/screens/petugas/peta_laporan_petugas_page.dart';
 
 class _StubMapRepository extends FakeSaberRepository {
   _StubMapRepository({required this.handler});

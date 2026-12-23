@@ -2,12 +2,14 @@
     <!-- Lokasi titik laporan -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Pencarian & geocoding alamat memakai jaringan -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Foto laporan -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <application
-        android:label="Saber"
+        android:label="SaBer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

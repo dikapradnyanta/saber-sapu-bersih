@@ -23,7 +23,7 @@ Saran hanya alat bantu: status dan poin tetap ditentukan aturan pasti.
    dan laporan tetap dikirim untuk diproses manual.
 
 Aturan kesimpulan ada di `lib/domain/ai_saran.dart` dan sudah diuji. Panggilan
-ML Kit ada di `lib/data/ai/deteksi_foto_ai.dart`.
+ML Kit ada di `lib/services/ai/deteksi_foto_ai.dart`.
 
 ## Perubahan Backend
 

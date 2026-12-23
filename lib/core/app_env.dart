@@ -13,20 +13,28 @@ class AppEnv {
     }
   }
 
-  static String get supabaseUrl => _nilai('SUPABASE_URL');
-  static String get supabaseAnonKey => _nilai('SUPABASE_ANON_KEY');
+  static String get supabaseUrl => _nilai('SUPABASE_URL', _urlDefine);
+  static String get supabaseAnonKey => _nilai('SUPABASE_ANON_KEY', _keyDefine);
 
-  /// Nilai dari `.env`, atau kosong kalau `.env` belum dimuat.
+  /// Nilai dari `.env`, atau nilai `--dart-define` bila file tidak ada.
+  ///
+  /// Web tidak bisa menaruh file `.env` (Vercel mengabaikan berkas titik),
+  /// jadi build web mengunci nilainya lewat `--dart-define`.
   ///
   /// Aman dipanggil sebelum [load] selesai, supaya widget test dan analyze
   /// tidak gagal gara-gara file `.env` tidak ada.
-  static String _nilai(String kunci) {
+  static String _nilai(String kunci, String cadangan) {
     try {
-      return dotenv.env[kunci] ?? '';
+      final String? nilai = dotenv.env[kunci];
+      if (nilai != null && nilai.isNotEmpty) return nilai;
     } catch (_) {
-      return '';
+      // .env belum termuat; pakai nilai dari dart-define.
     }
+    return cadangan;
   }
+
+  static const String _urlDefine = String.fromEnvironment('SUPABASE_URL');
+  static const String _keyDefine = String.fromEnvironment('SUPABASE_ANON_KEY');
 
   /// True kalau kredensial Supabase sudah terisi.
   ///

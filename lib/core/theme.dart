@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Warna dan jarak Saber, sesuai `design.md` dan design system Google Stitch.
+/// Warna dan jarak SaBer, sesuai `design.md` dan design system Google Stitch.
 class SaberColors {
-  static const brandBackground = Color(0xFF5AB13C);
-  static const primary = Color(0xFF4A9A2C);
-  static const primaryDark = Color(0xFF2F7A2A);
+  static const brandBackground = Color(0xFF03AB12);
+  static const primary = Color(0xFF03AB12);
+  static const primaryDark = Color(0xFF03AB12);
   static const accent = Color(0xFF1F8C7A);
   static const secondary = Color(0xFF006B5C);
-  static const primaryTint = Color(0xFFEAF5E3);
+  static const primaryTint = Color(0xFFE4F8E6);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceContainer = Color(0xFFF7FFED);
+  static const surfaceContainer = Color(0xFFF4FBF5);
   static const textPrimary = Color(0xFF1F2937);
   static const textSecondary = Color(0xFF9AA1AD);
   static const textVariant = Color(0xFF555F6F);
@@ -21,12 +21,12 @@ class SaberColors {
   static const statusDilaporkan = Color(0xFF3B82F6);
   static const statusDiverifikasi = Color(0xFF1F8C7A);
   static const statusDiangkut = Color(0xFFF59E0B);
-  static const statusSelesai = Color(0xFF4A9A2C);
+  static const statusSelesai = Color(0xFF03AB12);
   static const statusDitolak = Color(0xFF9AA1AD);
   static const statusTerlambat = Color(0xFFDC2626);
 }
 
-/// Skala tipografi Saber (Plus Jakarta Sans).
+/// Skala tipografi SaBer (Plus Jakarta Sans).
 class SaberTypography {
   static TextStyle _style(double size, double height, FontWeight weight, double spacing) =>
       TextStyle(
@@ -55,7 +55,7 @@ class SaberTypography {
   );
 }
 
-/// Sudut membulat Saber.
+/// Sudut membulat SaBer.
 class SaberRadius {
   static const sm = 12.0;
   static const md = 20.0;

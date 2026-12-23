@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/models.dart';
-import 'package:saber/data/repositories.dart';
-import 'package:saber/data/repository_scope.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/models.dart';
+import 'package:saber/services/repositories.dart';
+import 'package:saber/services/repository_scope.dart';
 import 'package:saber/domain/report_status.dart';
-import 'package:saber/features/petugas/detail_laporan_petugas_page.dart';
+import 'package:saber/screens/petugas/detail_laporan_petugas_page.dart';
 
 class _FailingStatusRepository extends FakeSaberRepository {
   _FailingStatusRepository({required this.errorToThrow});
@@ -83,6 +83,8 @@ void main() {
 
     expect(find.text('Verifikasi'), findsNothing);
     expect(find.text('Tolak'), findsNothing);
+    expect(find.text('Saran AI belum tersedia'), findsNothing);
+    expect(find.text('Tidak ada saran AI'), findsNothing);
   });
 
   testWidgets('Petugas dapat memverifikasi laporan dan status langsung terbarui', (

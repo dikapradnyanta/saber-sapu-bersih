@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/core/theme.dart';
 import 'package:saber/domain/report_status.dart';
-import 'package:saber/features/petugas/widgets/terlambat_badge.dart';
+import 'package:saber/screens/petugas/widgets/terlambat_badge.dart';
 
 void main() {
   Widget bungkus(Widget anak) =>

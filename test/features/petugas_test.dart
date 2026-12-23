@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:saber/core/app_router.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/models.dart';
-import 'package:saber/data/repository_scope.dart';
-import 'package:saber/features/warga/petugas/notifikasi_page.dart';
-import 'package:saber/features/warga/petugas/pengajuan_petugas_page.dart';
-import 'package:saber/features/warga/petugas/status_verifikasi_page.dart';
+import 'package:saber/screens/app_shell_page.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/models.dart';
+import 'package:saber/services/repository_scope.dart';
+import 'package:saber/screens/warga/petugas/notifikasi_page.dart';
+import 'package:saber/screens/warga/petugas/pengajuan_petugas_page.dart';
+import 'package:saber/screens/warga/petugas/status_verifikasi_page.dart';
+import 'package:saber/state/saber_state.dart';
 void main() {
   final DateTime now = DateTime(2026, 12, 11, 9);
 
@@ -14,6 +18,19 @@ void main() {
     demo: demo,
     clock: () => now,
   );
+
+  /// Repo dengan sesi warga aktif, supaya layar tahu data milik siapa.
+  Future<FakeSaberRepository> buildMasuk({
+    bool demo = false,
+    bool jamAsli = false,
+  }) async {
+    final FakeSaberRepository repo = FakeSaberRepository(
+      demo: demo,
+      clock: jamAsli ? DateTime.now : () => now,
+    );
+    await repo.masuk(email: 'warga@saber.id', sandi: 'apapun');
+    return repo;
+  }
 
   Widget bungkus({required FakeSaberRepository repo, required Widget anak}) => SaberScope(
     repository: repo,
@@ -95,10 +112,59 @@ void main() {
       expect(find.text('Gunakan kode undangan'), findsOneWidget);
     });
 
+    testWidgets('kode undangan sah mengaktifkan peran petugas dan buka rute petugas',
+        (WidgetTester tester) async {
+      final FakeSaberRepository repo = await buildMasuk(demo: true);
+      await tester.pumpWidget(
+        SaberScope(
+          repository: repo,
+          child: MaterialApp(
+            theme: buildSaberTheme(),
+            home: const AktivasiPetugasPage(),
+            routes: {
+              SaberRoutes.petugas: (_) => const Scaffold(body: Text('Layar Petugas')),
+              SaberRoutes.login: (_) => const Scaffold(body: Text('Layar Login')),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'SB2026');
+      await tester.tap(find.text('Gunakan kode undangan'));
+      await tester.pumpAndSettle();
+
+      expect(repo.penggunaSaatIni?.role, UserRole.petugas);
+      expect(find.text('Layar Petugas'), findsOneWidget);
+    });
+
+    testWidgets('pakai kode sebelum login diarahkan ke layar login',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        SaberScope(
+          repository: build(demo: true),
+          child: MaterialApp(
+            theme: buildSaberTheme(),
+            home: const AktivasiPetugasPage(),
+            routes: {
+              SaberRoutes.login: (_) => const Scaffold(body: Text('Layar Login')),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'SB2026');
+      await tester.tap(find.text('Gunakan kode undangan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Layar Login'), findsOneWidget);
+    });
+
     testWidgets('status menunggu tampil di layar verifikasi',
         (WidgetTester tester) async {
       await tester.pumpWidget(
-        bungkus(repo: build(demo: true), anak: const StatusVerifikasiPage()),
+        bungkus(repo: await buildMasuk(demo: true), anak: const StatusVerifikasiPage()),
       );
       await tester.pumpAndSettle();
 
@@ -115,7 +181,7 @@ void main() {
       // Pengelompokan memakai jam asli, jadi repo juga memakai jam asli.
       await tester.pumpWidget(
         bungkus(
-          repo: FakeSaberRepository(demo: true),
+          repo: await buildMasuk(demo: true, jamAsli: true),
           anak: const NotifikasiPage(),
         ),
       );
@@ -128,7 +194,7 @@ void main() {
     testWidgets('tandai dibaca tidak melempar error', (WidgetTester tester) async {
       await tester.pumpWidget(
         bungkus(
-          repo: FakeSaberRepository(demo: true),
+          repo: await buildMasuk(demo: true, jamAsli: true),
           anak: const NotifikasiPage(),
         ),
       );
@@ -139,6 +205,43 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('0 belum dibaca'), findsOneWidget);
+    });
+
+    testWidgets('AppShellPage adaptif menampilkan tab petugas dan akses profil',
+        (WidgetTester tester) async {
+      final FakeSaberRepository repo = FakeSaberRepository(demo: true);
+      await repo.masuk(email: 'petugas@saber.id', sandi: 'apapun');
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<SaberState>(
+          create: (_) => SaberState(repo),
+          child: SaberScope(
+            repository: repo,
+            child: MaterialApp(
+              theme: buildSaberTheme(),
+              home: const AppShellPage(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Laporan'), findsOneWidget);
+      expect(find.text('Peta Tugas'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
+      expect(find.text('Peringkat'), findsNothing);
+
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profil Petugas'), findsOneWidget);
+      expect(find.text('Ganti Peran ke Petugas'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Keluar dari Akun'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Keluar dari Akun'), findsOneWidget);
     });
   });
 }

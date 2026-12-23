@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/models.dart';
-import 'package:saber/data/repositories.dart';
-import 'package:saber/data/repository_scope.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/models.dart';
+import 'package:saber/services/repositories.dart';
+import 'package:saber/services/repository_scope.dart';
 import 'package:saber/domain/report_status.dart';
-import 'package:saber/features/petugas/daftar_laporan_petugas_page.dart';
+import 'package:saber/screens/petugas/daftar_laporan_petugas_page.dart';
+import 'package:saber/state/saber_state.dart';
 
 class _StubReportRepository extends FakeSaberRepository {
   _StubReportRepository({required this.handler});
@@ -21,9 +23,12 @@ class _StubReportRepository extends FakeSaberRepository {
 
 void main() {
   Widget bungkus({required SaberRepository repo, required Widget anak}) =>
-      SaberScope(
-        repository: repo,
-        child: MaterialApp(theme: buildSaberTheme(), home: anak),
+      ChangeNotifierProvider<SaberState>(
+        create: (_) => SaberState(repo),
+        child: SaberScope(
+          repository: repo,
+          child: MaterialApp(theme: buildSaberTheme(), home: anak),
+        ),
       );
 
   testWidgets('Menampilkan loading state saat mengambil data', (

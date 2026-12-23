@@ -175,6 +175,38 @@ Tiga contoh uji yang harus lulus di Dart maupun SQL:
 
 ---
 
+## Deploy Web Admin ke Vercel
+
+Deploy otomatis: setiap `push` ke `main` membangun web admin lalu menerbitkannya
+ke Vercel (proyek `saber`, tim `dhika26550-8235s-projects`).
+
+| Secret GitHub | Isi |
+|---|---|
+| `VERCEL_TOKEN` | Token Vercel (deploy + link proyek) |
+| `SUPABASE_URL` | URL proyek Supabase |
+| `SUPABASE_ANON_KEY` | Anon key (publishable) Supabase |
+
+Alurnya (`.github/workflows/deploy-web.yml`):
+
+```bash
+flutter build web --release \
+  --dart-define=SUPABASE_URL=$SUPABASE_URL \
+  --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+vercel deploy build/web --prod
+```
+
+Vercel mengabaikan berkas titik, jadi `.env` tidak bisa ikut ter-deploy.
+Nilai Supabase untuk web diunci lewat `--dart-define` (lihat `lib/core/app_env.dart`).
+
+Deploy manual (butuh Vercel CLI):
+
+```bash
+flutter build web --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+vercel deploy build/web --prod
+```
+
+---
+
 ## Catatan
 
 - GPS kurang akurat di dalam ruangan. Gunakan pilih titik manual di peta untuk pengujian.

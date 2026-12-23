@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber/data/fake/fake_saber_repository.dart';
-import 'package:saber/data/models.dart';
+import 'package:saber/services/fake/fake_saber_repository.dart';
+import 'package:saber/models.dart';
 
 void main() {
   final DateTime now = DateTime(2026, 12, 12, 10);
@@ -50,18 +50,28 @@ void main() {
   });
 
   group('alur admin', () {
-    test('kode undangan baru dibuat dan tercatat', () async {
+    test('kode undangan baru dibuat 8 karakter dan bisa dipakai sesuai kuota', () async {
       final FakeSaberRepository repo = build();
       await repo.masuk(email: 'admin@saber.test', sandi: 'x');
 
-      final String kode =
-          await repo.buatKodeUndangan(masaBerlaku: const Duration(days: 7));
+      final String kode = await repo.buatKodeUndangan(
+        masaBerlaku: const Duration(days: 7),
+        wilayah: 'Denpasar Selatan',
+        kuota: 2,
+      );
 
-      expect(kode, isNotEmpty);
+      expect(kode.length, 8);
       expect(
         (await repo.daftarKodeUndangan()).map((InviteCode k) => k.kode),
         contains(kode),
       );
+
+      final Profile warga = await repo.masuk(email: 'warga@saber.test', sandi: 'x');
+      expect(await repo.pakaiKodeUndangan(kode: kode, userId: warga.id), isTrue);
+      expect(repo.penggunaSaatIni?.role, UserRole.petugas);
+
+      expect(await repo.pakaiKodeUndangan(kode: kode, userId: 'warga-2'), isTrue);
+      expect(await repo.pakaiKodeUndangan(kode: kode, userId: 'warga-3'), isFalse);
     });
 
     test('ringkasan hanya untuk admin', () async {

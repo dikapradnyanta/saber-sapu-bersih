@@ -62,7 +62,7 @@ menyembunyikan profil orang lain dari warga.
   `penggunaSaatIni`) dan method admin (`daftarPengajuanPetugas`,
   `prosesPengajuanPetugas`, `daftarKodeUndangan`, `buatKodeUndangan`,
   `ringkasanAdmin`).
-- `lib/data/supabase/supabase_saber_repository.dart` adalah implementasi
+- `lib/services/supabase/supabase_saber_repository.dart` adalah implementasi
   Supabase. `FakeSaberRepository` menirunya, jadi mode demo tetap jalan.
 - `repository_factory.dart` memakai Supabase kalau `SUPABASE_URL` dan
   `SUPABASE_ANON_KEY` terisi.

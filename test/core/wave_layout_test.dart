@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saber/core/widgets.dart';
+import 'package:saber/widgets.dart';
 
 void main() {
   group('lebar gelombang', () {

@@ -1,6 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-import '../domain/report_status.dart';
+import 'package:saber/domain/report_status.dart';
 import 'theme.dart';
 
 /// Warna status laporan, sama di semua layar.
