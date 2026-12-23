@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:saber/core/formatters.dart';
 import 'package:saber/domain/duplicate.dart';
 import 'package:saber/domain/points.dart';
@@ -71,6 +73,7 @@ mixin FakeLaporanMixin on FakeSaberState {
     String laporanId,
     ReportStatus status, {
     String? catatan,
+    Uint8List? fotoBuktiBytes,
   }) async {
     final int index = reports.indexWhere((Report r) => r.id == laporanId);
     if (index < 0) {

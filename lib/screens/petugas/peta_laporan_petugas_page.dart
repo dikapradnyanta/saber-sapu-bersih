@@ -7,21 +7,26 @@ import 'package:latlong2/latlong.dart';
 import 'package:saber/core/formatters.dart';
 import 'package:saber/core/status_style.dart';
 import 'package:saber/core/theme.dart';
-import 'package:saber/widgets.dart';
+import 'package:saber/domain/overdue.dart';
+import 'package:saber/domain/report_status.dart';
 import 'package:saber/models.dart';
 import 'package:saber/services/repositories.dart';
 import 'package:saber/services/repository_scope.dart';
-import 'package:saber/domain/overdue.dart';
-import 'widgets/peta_legenda.dart';
+import 'package:saber/widgets.dart';
+import 'widgets/daftar_thumbnail_laporan.dart';
+import 'widgets/petugas_notif_button.dart';
 import 'widgets/peta_marker_laporan.dart';
 
 /// Koordinat awal kamera peta (Denpasar).
 const LatLng _pusatDenpasar = LatLng(-8.6705, 115.2126);
 
-/// Layar peta titik laporan untuk panel petugas (T23).
+enum _FilterPeta { semua, baru, terlambat }
+
+/// Layar Peta Tugas Petugas sesuai desain Stitch `Peta Tugas Petugas`.
 ///
-/// Menampilkan seluruh laporan berlokasi valid sebagai marker pada OpenStreetMap
-/// via `flutter_map` tanpa API key.
+/// Menampilkan titik laporan pada OpenStreetMap dengan filter chip (`Semua`,
+/// `Baru`, `Terlambat`), tombol pusatkan lokasi, dan kartu tugas terpilih di
+/// bagian bawah peta.
 class PetaLaporanPetugasPage extends StatefulWidget {
   const PetaLaporanPetugasPage({
     super.key,
@@ -31,16 +36,9 @@ class PetaLaporanPetugasPage extends StatefulWidget {
     this.leading,
   });
 
-  /// Callback saat marker laporan ditekan (dihubungkan ke detail laporan T20).
   final ValueChanged<Report>? onTapLaporan;
-
-  /// Opsional untuk pengujian tanda Terlambat yang deterministik.
   final DateTime Function()? sekarang;
-
-  /// Dinaikkan saat status laporan berubah, supaya peta dimuat ulang.
   final int refreshToken;
-
-  /// Tombol di kiri kepala halaman, dipakai saat halaman dibuka dari tab lain.
   final Widget? leading;
 
   @override
@@ -48,10 +46,13 @@ class PetaLaporanPetugasPage extends StatefulWidget {
 }
 
 class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
+  final MapController _mapController = MapController();
   SaberRepository? _repo;
   bool _sedangMemuat = true;
   String? _pesanError;
   List<Report> _laporanValid = const <Report>[];
+  Report? _terpilih;
+  _FilterPeta _filter = _FilterPeta.semua;
   int _token = -1;
   StreamSubscription<void>? _langganan;
 
@@ -64,7 +65,6 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
       _token = widget.refreshToken;
       _muatLaporan();
       _langganan?.cancel();
-      // Realtime: laporan atau status baru langsung memperbarui marker.
       _langganan = repo.watchLaporan().listen((_) => _muatLaporan());
     }
   }
@@ -72,13 +72,13 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
   @override
   void dispose() {
     _langganan?.cancel();
+    _mapController.dispose();
     super.dispose();
   }
 
   bool _lokasiValid(Report r) {
     if (!r.lat.isFinite || !r.lon.isFinite) return false;
     if (r.lat < -90 || r.lat > 90 || r.lon < -180 || r.lon > 180) return false;
-    // Lewati koordinat (0, 0) yang menandakan lokasi kosong.
     if (r.lat == 0 && r.lon == 0) return false;
     return true;
   }
@@ -87,8 +87,6 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
     final SaberRepository? repo = _repo;
     if (repo == null) return;
 
-    // Hanya layar kosong yang menampilkan pemuat; pembaruan realtime tidak
-    // boleh membuat peta berkedip.
     if (_laporanValid.isEmpty) {
       setState(() {
         _sedangMemuat = true;
@@ -102,6 +100,11 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
       if (!mounted) return;
       setState(() {
         _laporanValid = valid;
+        _terpilih = valid.isEmpty
+            ? null
+            : (_terpilih != null && valid.any((Report r) => r.id == _terpilih!.id)
+                ? valid.firstWhere((Report r) => r.id == _terpilih!.id)
+                : valid.first);
         _sedangMemuat = false;
       });
     } on Exception {
@@ -115,62 +118,7 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
   }
 
   void _saatMarkerDitekan(Report laporan) {
-    if (widget.onTapLaporan != null) {
-      widget.onTapLaporan!(laporan);
-      return;
-    }
-
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: SaberColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(SaberRadius.lg)),
-      ),
-      builder: (BuildContext context) {
-        return Padding(
-          padding: const EdgeInsets.all(SaberSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  SaberStatusBadge(
-                    label: statusLabel(laporan.status),
-                    color: statusColor(laporan.status),
-                  ),
-                  const Spacer(),
-                  Text(
-                    nomorTiket(laporan.id),
-                    style: SaberTypography.monoMd.copyWith(
-                      color: SaberColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: SaberSpacing.md),
-              Text(
-                laporan.alamat ??
-                    (laporan.keterangan.isEmpty
-                        ? 'Laporan sampah liar'
-                        : laporan.keterangan),
-                style: SaberTypography.titleMd.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: SaberSpacing.xs),
-              Text(
-                '${laporan.lat.toStringAsFixed(5)}, ${laporan.lon.toStringAsFixed(5)} · '
-                '${formatTanggalJam(laporan.dibuatPada)}',
-                style: SaberTypography.labelSm.copyWith(
-                  color: SaberColors.textVariant,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    setState(() => _terpilih = laporan);
   }
 
   @override
@@ -184,13 +132,10 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
       body: Column(
         children: [
           SaberPageHeader(
-            judul: 'Peta Laporan',
+            judul: 'Peta Tugas',
             subjudul: subjudul,
             leading: widget.leading,
-            trailing: SaberHeaderIconButton(
-              ikon: Icons.refresh,
-              onPressed: _sedangMemuat ? () {} : _muatLaporan,
-            ),
+            trailing: const PetugasNotifButton(),
           ),
           Expanded(child: _bangunIsi()),
         ],
@@ -227,6 +172,28 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
     }
 
     final DateTime now = (widget.sekarang ?? DateTime.now)();
+    final List<Report> baru = _laporanValid
+        .where((Report r) => r.status == ReportStatus.dilaporkan)
+        .toList();
+    final List<Report> terlambatList = _laporanValid
+        .where(
+          (Report r) =>
+              isOverdue(dibuatPada: r.dibuatPada, now: now, status: r.status),
+        )
+        .toList();
+
+    final List<Report> tampil = switch (_filter) {
+      _FilterPeta.semua => _laporanValid,
+      _FilterPeta.baru => baru,
+      _FilterPeta.terlambat => terlambatList,
+    };
+
+    final Report? aktif = tampil.isEmpty
+        ? null
+        : (tampil.any((Report r) => r.id == _terpilih?.id)
+            ? tampil.firstWhere((Report r) => r.id == _terpilih!.id)
+            : tampil.first);
+
     final LatLng pusatAwal = LatLng(
       _laporanValid.first.lat,
       _laporanValid.first.lon,
@@ -235,6 +202,7 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
     return Stack(
       children: [
         FlutterMap(
+          mapController: _mapController,
           options: MapOptions(
             initialCenter: _laporanValid.isEmpty ? _pusatDenpasar : pusatAwal,
             initialZoom: 13,
@@ -242,7 +210,7 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
           children: [
             saberOsmTileLayer(),
             MarkerLayer(
-              markers: _laporanValid.map((Report laporan) {
+              markers: tampil.map((Report laporan) {
                 final bool terlambat = isOverdue(
                   dibuatPada: laporan.dibuatPada,
                   now: now,
@@ -269,13 +237,244 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
             ),
           ],
         ),
-        const Positioned(
-          top: SaberSpacing.md,
-          left: SaberSpacing.md,
-          right: SaberSpacing.md,
-          child: LegendaPeta(),
+        Positioned(
+          top: SaberSpacing.lg,
+          left: SaberSpacing.pageMargin,
+          right: SaberSpacing.pageMargin,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _ChipFilterPeta(
+                  label: 'Semua (${_laporanValid.length})',
+                  aktif: _filter == _FilterPeta.semua,
+                  onTap: () => setState(() => _filter = _FilterPeta.semua),
+                ),
+                const SizedBox(width: SaberSpacing.sm),
+                _ChipFilterPeta(
+                  label: 'Baru (${baru.length})',
+                  aktif: _filter == _FilterPeta.baru,
+                  onTap: () => setState(() => _filter = _FilterPeta.baru),
+                ),
+                const SizedBox(width: SaberSpacing.sm),
+                _ChipFilterPeta(
+                  label: 'Terlambat (${terlambatList.length})',
+                  aktif: _filter == _FilterPeta.terlambat,
+                  peringatan: true,
+                  onTap: () => setState(() => _filter = _FilterPeta.terlambat),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: SaberSpacing.lg,
+          left: SaberSpacing.pageMargin,
+          right: SaberSpacing.pageMargin,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: SaberColors.surface,
+                shape: const CircleBorder(
+                  side: BorderSide(color: SaberColors.border),
+                ),
+                elevation: 3,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => _mapController.move(pusatAwal, 14),
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(
+                      Icons.my_location,
+                      size: 20,
+                      color: SaberColors.primaryDark,
+                    ),
+                  ),
+                ),
+              ),
+              if (aktif != null) ...[
+                const SizedBox(height: SaberSpacing.sm),
+                _KartuTugasPeta(
+                  laporan: aktif,
+                  terlambat: isOverdue(
+                    dibuatPada: aktif.dibuatPada,
+                    now: now,
+                    status: aktif.status,
+                  ),
+                  onProses: () => widget.onTapLaporan?.call(aktif),
+                ),
+              ],
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _ChipFilterPeta extends StatelessWidget {
+  const _ChipFilterPeta({
+    required this.label,
+    required this.aktif,
+    required this.onTap,
+    this.peringatan = false,
+  });
+
+  final String label;
+  final bool aktif;
+  final VoidCallback onTap;
+  final bool peringatan;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg = aktif
+        ? (peringatan ? SaberColors.statusTerlambat : SaberColors.primary)
+        : SaberColors.surface;
+    final Color fg = aktif
+        ? SaberColors.onPrimary
+        : (peringatan ? SaberColors.statusTerlambat : SaberColors.textPrimary);
+    final Color border = aktif
+        ? bg
+        : (peringatan
+              ? SaberColors.statusTerlambat.withValues(alpha: 0.35)
+              : SaberColors.border);
+
+    return Material(
+      color: bg,
+      shape: StadiumBorder(side: BorderSide(color: border)),
+      elevation: 1,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SaberSpacing.md,
+            vertical: SaberSpacing.xs + 2,
+          ),
+          child: Text(
+            label,
+            style: SaberTypography.labelSm.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KartuTugasPeta extends StatelessWidget {
+  const _KartuTugasPeta({
+    required this.laporan,
+    required this.terlambat,
+    required this.onProses,
+  });
+
+  final Report laporan;
+  final bool terlambat;
+  final VoidCallback onProses;
+
+  @override
+  Widget build(BuildContext context) {
+    final String judul = laporan.alamat?.trim().isNotEmpty == true
+        ? laporan.alamat!
+        : (laporan.keterangan.isEmpty
+              ? 'Laporan ${nomorTiket(laporan.id)}'
+              : laporan.keterangan);
+    final String statusTeks = terlambat
+        ? 'Terlambat · Lewat 48 jam'
+        : statusHint(laporan.status);
+
+    return Container(
+      padding: const EdgeInsets.all(SaberSpacing.lg),
+      decoration: BoxDecoration(
+        color: SaberColors.surface,
+        borderRadius: BorderRadius.circular(SaberRadius.lg),
+        border: Border.all(color: SaberColors.border.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: SaberColors.textPrimary.withValues(alpha: 0.12),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          ThumbnailLaporan(fotoUrl: laporan.fotoUrl),
+          const SizedBox(width: SaberSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        judul,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: SaberTypography.titleMd.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: SaberSpacing.xs),
+                    Text(
+                      nomorTiket(laporan.id),
+                      style: SaberTypography.monoMd.copyWith(
+                        color: SaberColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  statusTeks,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: SaberTypography.labelSm.copyWith(
+                    color: terlambat
+                        ? SaberColors.statusTerlambat
+                        : SaberColors.secondary,
+                  ),
+                ),
+                if (laporan.aiLabel != null &&
+                    laporan.aiLabel!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    laporan.aiSkor != null
+                        ? '${laporan.aiLabel} (${(laporan.aiSkor! * 100).round()}%)'
+                        : laporan.aiLabel!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SaberTypography.labelSm.copyWith(
+                      color: SaberColors.primaryDark,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: SaberSpacing.sm),
+          FilledButton(
+            onPressed: onProses,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: SaberSpacing.md),
+              textStyle: SaberTypography.labelSm.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: const Text('Proses'),
+          ),
+        ],
+      ),
     );
   }
 }

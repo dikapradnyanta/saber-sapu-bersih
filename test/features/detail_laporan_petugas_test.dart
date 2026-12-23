@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/core/theme.dart';
@@ -18,6 +20,7 @@ class _FailingStatusRepository extends FakeSaberRepository {
     String laporanId,
     ReportStatus status, {
     String? catatan,
+    Uint8List? fotoBuktiBytes,
   }) async {
     throw errorToThrow;
   }
@@ -109,7 +112,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Verifikasi'));
+    await tester.tap(find.text('Simpan & Perbarui Status'));
     await tester.pumpAndSettle();
 
     expect(find.text('Diverifikasi'), findsWidgets);
@@ -136,7 +139,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tolak'));
+    await tester.tap(find.text('Tolak Laporan (Tidak Valid / Duplikat)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tolak Laporan'), findsOneWidget);
@@ -153,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ditolak'), findsWidgets);
-    expect(find.text('Verifikasi'), findsNothing);
+    expect(find.text('Simpan & Perbarui Status'), findsNothing);
   });
 
   testWidgets('Menampilkan pesan Bahasa Indonesia saat server menolak transisi', (
@@ -183,7 +186,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Verifikasi'));
+    await tester.tap(find.text('Simpan & Perbarui Status'));
     await tester.pumpAndSettle();
 
     expect(
@@ -214,30 +217,106 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Dari Dilaporkan hanya boleh Verifikasi / Tolak (bukan Tandai Diangkut).
-      expect(find.text('Verifikasi'), findsOneWidget);
-      expect(find.text('Tandai Diangkut'), findsNothing);
-      expect(find.text('Tandai Selesai'), findsNothing);
-
-      await tester.tap(find.text('Verifikasi'));
+      // Verifikasi
+      await tester.tap(find.text('Simpan & Perbarui Status'));
       await tester.pumpAndSettle();
+      expect(find.text('Diverifikasi'), findsWidgets);
 
-      expect(find.text('Tandai Diangkut'), findsOneWidget);
-      expect(find.text('Tandai Selesai'), findsNothing);
-
-      await tester.tap(find.text('Tandai Diangkut'));
+      // Diangkut
+      await tester.tap(find.text('Simpan & Perbarui Status'));
       await tester.pumpAndSettle();
+      expect(find.text('Diangkut'), findsWidgets);
 
-      expect(find.text('Tandai Selesai'), findsOneWidget);
+      // Selesai (melalui layar Bukti Selesai Petugas)
+      await tester.tap(find.text('Simpan & Perbarui Status'));
+      await tester.pumpAndSettle();
+      expect(find.text('Selesaikan Tugas'), findsOneWidget);
 
-      await tester.tap(find.text('Tandai Selesai'));
+      await tester.tap(find.text('Tandai tugas selesai'));
       await tester.pumpAndSettle();
 
       // Status akhir: tidak ada lagi tombol aksi.
-      expect(find.text('Verifikasi'), findsNothing);
-      expect(find.text('Tandai Diangkut'), findsNothing);
-      expect(find.text('Tandai Selesai'), findsNothing);
-      expect(find.text('Tolak'), findsNothing);
+      expect(find.text('Simpan & Perbarui Status'), findsNothing);
+      expect(
+        find.text('Tolak Laporan (Tidak Valid / Duplikat)'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'Menampilkan konfirmasi Buang perubahan saat menutup form yang sudah diisi',
+    (WidgetTester tester) async {
+      final FakeSaberRepository repo = FakeSaberRepository(demo: true);
+      final List<Report> semua = await repo.daftarLaporan();
+      final Report target = semua.firstWhere(
+        (Report r) => r.status == ReportStatus.dilaporkan,
+      );
+
+      await tester.pumpWidget(
+        bungkus(
+          repo: repo,
+          anak: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => DetailLaporanPetugasPage(
+                laporan: target,
+                peranPengguna: UserRole.petugas,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(TextField),
+        'Akses gang sempit',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buang perubahan?'), findsOneWidget);
+      expect(find.text('Lanjut mengisi'), findsOneWidget);
+      expect(find.text('Buang'), findsOneWidget);
+
+      await tester.tap(find.text('Lanjut mengisi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Akses gang sempit'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Saat gagal menyimpan, form tetap terbuka dengan isian dan tombol Coba lagi',
+    (WidgetTester tester) async {
+      final Report laporan = Report(
+        id: 'laporan-0103',
+        pelaporId: 'warga-1',
+        lat: -8.67,
+        lon: 115.21,
+        keterangan: 'Sampah',
+        status: ReportStatus.dilaporkan,
+        dibuatPada: DateTime(2026, 12, 11, 9, 0),
+      );
+      final _FailingStatusRepository repo = _FailingStatusRepository(
+        errorToThrow: Exception('Koneksi gagal'),
+      );
+
+      await tester.pumpWidget(
+        bungkus(
+          repo: repo,
+          anak: DetailLaporanPetugasPage(laporan: laporan),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Catatan tetap ada');
+      await tester.tap(find.text('Simpan & Perbarui Status'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Catatan tetap ada'), findsOneWidget);
     },
   );
 }

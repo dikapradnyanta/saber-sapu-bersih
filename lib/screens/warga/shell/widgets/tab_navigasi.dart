@@ -10,12 +10,14 @@ class TabNavigasi extends StatelessWidget {
     required this.ikon,
     required this.aktif,
     required this.onTap,
+    this.ikonKustom,
   });
 
   final String label;
   final IconData ikon;
   final bool aktif;
   final VoidCallback onTap;
+  final Widget? ikonKustom;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class TabNavigasi extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(ikon, size: 24, color: warna),
+              ikonKustom ?? Icon(ikon, size: 24, color: warna),
               const SizedBox(height: SaberSpacing.xs),
               Text(
                 label,

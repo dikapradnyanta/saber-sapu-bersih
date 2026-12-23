@@ -98,7 +98,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('2 laporan masuk'), findsOneWidget);
+      expect(find.text('Tugas Lapangan'), findsOneWidget);
+      expect(find.text('Antrean Prioritas'), findsOneWidget);
       expect(find.text('Jl. Lama'), findsOneWidget);
       expect(find.text('Jl. Baru'), findsOneWidget);
 
