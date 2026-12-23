@@ -23,8 +23,9 @@ migrate_working_dir/
 # is commented out by default.
 .vscode/
 
-# Rahasia dan konfigurasi lokal
-.env
+# Rahasia dan konfigurasi lokal (hanya root; .env hasil build web ikut ter-deploy)
+/.env
+/.env.local
 android/local.properties
 android/key.properties
 ios/Flutter/Generated.xcconfig
@@ -53,3 +54,4 @@ app.*.map.json
 
 # Konfigurasi lokal OpenCode/MCP
 opencode.json
+.vercel
