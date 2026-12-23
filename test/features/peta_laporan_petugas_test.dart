@@ -124,6 +124,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.warning_amber_rounded));
     await tester.pumpAndSettle();
 
+    expect(find.text('Proses'), findsOneWidget);
+    await tester.tap(find.text('Proses'));
+    await tester.pumpAndSettle();
+
     expect(laporanDipilih?.id, 'laporan-0010');
   });
 

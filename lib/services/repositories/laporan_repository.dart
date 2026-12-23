@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:saber/domain/report_status.dart';
 import 'package:saber/models/laporan.dart';
 
@@ -34,6 +36,7 @@ abstract interface class LaporanRepository {
     String laporanId,
     ReportStatus status, {
     String? catatan,
+    Uint8List? fotoBuktiBytes,
   });
 
   Future<List<ReportStatusLog>> statusLog(String laporanId);

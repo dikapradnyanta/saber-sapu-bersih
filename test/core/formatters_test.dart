@@ -11,8 +11,15 @@ void main() {
       expect(nomorTiket('laporan-7'), '#SBR-0007');
     });
 
-    test('huruf pada id dibuang', () {
-      expect(nomorTiket('abc1def2'), '#SBR-0012');
+    test('id UUID diambil 6 karakter pertama tanpa tanda hubung', () {
+      expect(
+        nomorTiket('3f9a2c10-4b8e-4d21-9f3a-1234567890ab'),
+        '#SBR-3F9A2C',
+      );
+    });
+
+    test('id non-laporan pendek dipakai seluruhnya huruf besar', () {
+      expect(nomorTiket('ab12'), '#SBR-AB12');
     });
   });
 }

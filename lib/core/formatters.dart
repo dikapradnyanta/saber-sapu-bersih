@@ -11,10 +11,18 @@ String formatWaktuRelatif(DateTime waktu, {DateTime? sekarang}) {
   return '${waktu.day}/${waktu.month}/${waktu.year}';
 }
 
-/// Nomor tiket laporan, contoh "#SBR-0482".
+/// Nomor tiket laporan, contoh "#SBR-0003" (fake) atau "#SBR-3F9A2C" (UUID).
 String nomorTiket(String id) {
-  final String angka = id.replaceAll(RegExp(r'[^0-9]'), '');
-  return '#SBR-${angka.padLeft(4, '0')}';
+  // Mode fake/demo: "laporan-3" -> #SBR-0003
+  if (id.startsWith('laporan-')) {
+    final String nomor = id.substring('laporan-'.length);
+    return '#SBR-${nomor.padLeft(4, '0')}';
+  }
+
+  // Mode Supabase: UUID -> #SBR-3F9A2C
+  final String bersih = id.replaceAll('-', '').toUpperCase();
+  final String pendek = bersih.length > 6 ? bersih.substring(0, 6) : bersih;
+  return '#SBR-$pendek';
 }
 
 /// Nomor pengajuan petugas, contoh "#PJ-0001".

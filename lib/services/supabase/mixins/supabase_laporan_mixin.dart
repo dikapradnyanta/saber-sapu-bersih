@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -101,8 +102,21 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
     String laporanId,
     ReportStatus status, {
     String? catatan,
+    Uint8List? fotoBuktiBytes,
   }) async {
     try {
+      if (fotoBuktiBytes != null && fotoBuktiBytes.isNotEmpty) {
+        final String? uid = client.auth.currentUser?.id;
+        if (uid != null && uid.isNotEmpty) {
+          final String nama =
+              '$uid/bukti-$laporanId-${DateTime.now().millisecondsSinceEpoch}.jpg';
+          await client.storage.from('laporan').uploadBinary(
+            nama,
+            fotoBuktiBytes,
+            fileOptions: const sb.FileOptions(contentType: 'image/jpeg'),
+          );
+        }
+      }
       final Map<String, dynamic> baris = await client
           .from('reports')
           .update({'status': reportStatusLabels[status]})
