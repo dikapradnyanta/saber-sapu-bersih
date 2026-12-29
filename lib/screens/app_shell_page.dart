@@ -5,6 +5,9 @@ import 'package:saber/models.dart';
 import 'package:saber/screens/petugas/daftar_laporan_petugas_page.dart';
 import 'package:saber/screens/petugas/detail_laporan_petugas_page.dart';
 import 'package:saber/screens/petugas/peta_laporan_petugas_page.dart';
+import 'package:saber/screens/petugas/profil_petugas_page.dart';
+import 'package:saber/screens/petugas/riwayat_tugas_petugas_page.dart';
+import 'package:saber/screens/petugas/widgets/petugas_nav_icons.dart';
 import 'package:saber/screens/warga/beranda/beranda_warga_page.dart';
 import 'package:saber/screens/warga/peringkat/peringkat_warga_page.dart';
 import 'package:saber/screens/warga/profil/profil_warga_page.dart';
@@ -29,6 +32,7 @@ class AppShellPage extends StatefulWidget {
 class _AppShellPageState extends State<AppShellPage> {
   late int _index = widget.awal;
   int _token = 0;
+  String? _sorotLaporanId;
 
   UserRole get _peran =>
       widget.peran ??
@@ -41,12 +45,23 @@ class _AppShellPageState extends State<AppShellPage> {
         builder: (_) => DetailLaporanPetugasPage(
           laporan: laporan,
           peranPengguna: _peran,
-          onStatusBerubah: (Report _) => setState(() {}),
+          onStatusBerubah: (Report _) => setState(() => _token++),
         ),
       ),
     );
     if (hasil != null && mounted) {
-      setState(() => _token++);
+      final bool berubah = hasil.status != laporan.status;
+      setState(() {
+        _token++;
+        if (berubah) _sorotLaporanId = hasil.id;
+      });
+      if (berubah) {
+        Future<void>.delayed(const Duration(seconds: 3), () {
+          if (mounted && _sorotLaporanId == hasil.id) {
+            setState(() => _sorotLaporanId = null);
+          }
+        });
+      }
     }
   }
 
@@ -57,13 +72,20 @@ class _AppShellPageState extends State<AppShellPage> {
         ? <Widget>[
             DaftarLaporanPetugasPage(
               refreshToken: _token,
+              sorotLaporanId: _sorotLaporanId,
               onTapLaporan: _bukaDetail,
+              onBukaPeta: () => setState(() => _index = 1),
             ),
             PetaLaporanPetugasPage(
               refreshToken: _token,
               onTapLaporan: _bukaDetail,
             ),
-            const ProfilWargaPage(),
+            RiwayatTugasPetugasPage(
+              refreshToken: _token,
+              sorotLaporanId: _sorotLaporanId,
+              onTapLaporan: _bukaDetail,
+            ),
+            const ProfilPetugasPage(),
           ]
         : <Widget>[
             BerandaWargaPage(onBukaTab: (int i) => setState(() => _index = i)),
@@ -72,10 +94,39 @@ class _AppShellPageState extends State<AppShellPage> {
             const ProfilWargaPage(),
           ];
     final List<NavItem> items = petugas
-        ? const [
-            NavItem('Laporan', Icons.assignment_outlined),
-            NavItem('Peta Tugas', Icons.map_outlined),
-            NavItem('Profil', Icons.person_outline),
+        ? [
+            NavItem(
+              'Tugas',
+              Icons.check_box_outlined,
+              ikonBuilder: (bool aktif) => PetugasNavIcon(
+                jenis: PetugasNavTab.tugas,
+                aktif: aktif,
+              ),
+            ),
+            NavItem(
+              'Peta',
+              Icons.map_outlined,
+              ikonBuilder: (bool aktif) => PetugasNavIcon(
+                jenis: PetugasNavTab.peta,
+                aktif: aktif,
+              ),
+            ),
+            NavItem(
+              'Riwayat',
+              Icons.schedule_outlined,
+              ikonBuilder: (bool aktif) => PetugasNavIcon(
+                jenis: PetugasNavTab.riwayat,
+                aktif: aktif,
+              ),
+            ),
+            NavItem(
+              'Profil',
+              Icons.person_outline,
+              ikonBuilder: (bool aktif) => PetugasNavIcon(
+                jenis: PetugasNavTab.profil,
+                aktif: aktif,
+              ),
+            ),
           ]
         : const [
             NavItem('Beranda', Icons.home_outlined),

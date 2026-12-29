@@ -27,6 +27,8 @@ class EskalasiPeta extends StatelessWidget {
               options: MapOptions(
                 initialCenter: const LatLng(-8.6894, 115.2281),
                 initialZoom: 12,
+                maxZoom: saberMapMaxZoom,
+                cameraConstraint: saberMapBoundsConstraint,
               ),
               children: [
                 saberOsmTileLayer(),

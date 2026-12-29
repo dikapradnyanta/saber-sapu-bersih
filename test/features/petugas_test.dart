@@ -226,10 +226,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Laporan'), findsOneWidget);
-      expect(find.text('Peta Tugas'), findsOneWidget);
+      expect(find.text('Tugas'), findsOneWidget);
+      expect(find.text('Peta'), findsOneWidget);
+      expect(find.text('Riwayat'), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
       expect(find.text('Peringkat'), findsNothing);
+
+      await tester.tap(find.text('Riwayat'));
+      await tester.pumpAndSettle();
+      expect(find.text('Riwayat Tugas'), findsOneWidget);
 
       await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();

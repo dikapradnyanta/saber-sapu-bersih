@@ -5,10 +5,11 @@ import 'tab_navigasi.dart';
 
 /// Item tab untuk [NavigasiBawah].
 class NavItem {
-  const NavItem(this.label, this.ikon);
+  const NavItem(this.label, this.ikon, {this.ikonBuilder});
 
   final String label;
   final IconData ikon;
+  final Widget Function(bool aktif)? ikonBuilder;
 }
 
 /// Navigasi bawah adaptif untuk semua peran, dengan slot opsional di tengah.
@@ -51,6 +52,7 @@ class NavigasiBawah extends StatelessWidget {
                 TabNavigasi(
                   label: items[i].label,
                   ikon: items[i].ikon,
+                  ikonKustom: items[i].ikonBuilder?.call(index == i),
                   aktif: index == i,
                   onTap: () => onUbah(i),
                 ),

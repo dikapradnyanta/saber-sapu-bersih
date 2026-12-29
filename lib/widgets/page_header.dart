@@ -116,7 +116,7 @@ class SaberHeaderBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/img/saber_splash_leaf_bg.jpg',
+          'assets/img/saber_splash_bg.jpg',
           fit: BoxFit.cover,
         ),
         ColoredBox(

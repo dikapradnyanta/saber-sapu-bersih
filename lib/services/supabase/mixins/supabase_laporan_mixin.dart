@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -20,8 +21,12 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
   @override
   Stream<void> watchLaporan() {
     // Satu channel dipakai bersama; perubahan di reports atau report_status_log
-    // sama-sama memengaruhi isi peta.
+    // maupun mutasi lokal langsung memicu pembaruan UI.
     final StreamController<void> kontrol = StreamController<void>.broadcast();
+    final StreamSubscription<void> subLokal =
+        perubahanLaporanLokal.stream.listen((_) {
+      if (!kontrol.isClosed) kontrol.add(null);
+    });
     final sb.RealtimeChannel channel = client.channel('saber-laporan')
       ..onPostgresChanges(
         event: sb.PostgresChangeEvent.all,
@@ -42,6 +47,7 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
       ..subscribe();
 
     kontrol.onCancel = () async {
+      await subLokal.cancel();
       await client.removeChannel(channel);
       await kontrol.close();
     };
@@ -85,7 +91,9 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
           })
           .select()
           .single();
-      return await _laporanDariBaris(baris);
+      final Report hasil = await _laporanDariBaris(baris);
+      perubahanLaporanLokal.add(null);
+      return hasil;
     } on sb.PostgrestException catch (e) {
       if (e.code == 'SB001') {
         throw DuplicateReportException(
@@ -101,15 +109,30 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
     String laporanId,
     ReportStatus status, {
     String? catatan,
+    Uint8List? fotoBuktiBytes,
   }) async {
     try {
+      if (fotoBuktiBytes != null && fotoBuktiBytes.isNotEmpty) {
+        final String? uid = client.auth.currentUser?.id;
+        if (uid != null && uid.isNotEmpty) {
+          final String nama =
+              '$uid/bukti-$laporanId-${DateTime.now().millisecondsSinceEpoch}.jpg';
+          await client.storage.from('laporan').uploadBinary(
+            nama,
+            fotoBuktiBytes,
+            fileOptions: const sb.FileOptions(contentType: 'image/jpeg'),
+          );
+        }
+      }
       final Map<String, dynamic> baris = await client
           .from('reports')
           .update({'status': reportStatusLabels[status]})
           .eq('id', laporanId)
           .select()
           .single();
-      return await _laporanDariBaris(baris);
+      final Report hasil = await _laporanDariBaris(baris);
+      perubahanLaporanLokal.add(null);
+      return hasil;
     } on sb.PostgrestException catch (e) {
       if (e.code == 'SB002') {
         throw InvalidStatusTransitionException(
@@ -144,6 +167,7 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
   @override
   Future<void> hapusLaporan(String laporanId) async {
     await client.from('reports').delete().eq('id', laporanId);
+    perubahanLaporanLokal.add(null);
   }
 
   Future<Report> _laporanDariBaris(Map<String, dynamic> baris) async {
