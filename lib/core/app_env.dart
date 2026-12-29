@@ -8,8 +8,9 @@ class AppEnv {
   static Future<void> load() async {
     try {
       await dotenv.load(fileName: '.env');
-    } on Exception {
-      // .env belum ada; biarkan nilai kosong.
+    } catch (_) {
+      // .env tidak ada/kosong (Flutter melempar Error, bukan Exception);
+      // biarkan nilai kosong dan andalkan --dart-define.
     }
   }
 
