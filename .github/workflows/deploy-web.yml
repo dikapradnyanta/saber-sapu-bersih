@@ -25,6 +25,9 @@ jobs:
       - name: Install dependensi
         run: flutter pub get
 
+      - name: Siapkan .env kosong untuk asset bundle
+        run: touch .env
+
       - name: Build web
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
