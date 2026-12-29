@@ -154,3 +154,7 @@ Screenshot aplikasi (perangkat Android):
 | Riwayat Tugas Petugas | Profil Petugas |
 | :---: | :---: |
 | ![Riwayat Tugas Petugas](screenshots/08_riwayat_petugas.png) | ![Profil Petugas](screenshots/07_profil_petugas.png) |
+
+| Dashboard Admin Web |
+| :---: |
+| ![Dashboard Admin Web](screenshots/09_admin_web.png) |
