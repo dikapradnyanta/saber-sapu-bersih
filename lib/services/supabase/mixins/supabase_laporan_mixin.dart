@@ -21,8 +21,12 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
   @override
   Stream<void> watchLaporan() {
     // Satu channel dipakai bersama; perubahan di reports atau report_status_log
-    // sama-sama memengaruhi isi peta.
+    // maupun mutasi lokal langsung memicu pembaruan UI.
     final StreamController<void> kontrol = StreamController<void>.broadcast();
+    final StreamSubscription<void> subLokal =
+        perubahanLaporanLokal.stream.listen((_) {
+      if (!kontrol.isClosed) kontrol.add(null);
+    });
     final sb.RealtimeChannel channel = client.channel('saber-laporan')
       ..onPostgresChanges(
         event: sb.PostgresChangeEvent.all,
@@ -43,6 +47,7 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
       ..subscribe();
 
     kontrol.onCancel = () async {
+      await subLokal.cancel();
       await client.removeChannel(channel);
       await kontrol.close();
     };
@@ -86,7 +91,9 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
           })
           .select()
           .single();
-      return await _laporanDariBaris(baris);
+      final Report hasil = await _laporanDariBaris(baris);
+      perubahanLaporanLokal.add(null);
+      return hasil;
     } on sb.PostgrestException catch (e) {
       if (e.code == 'SB001') {
         throw DuplicateReportException(
@@ -123,7 +130,9 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
           .eq('id', laporanId)
           .select()
           .single();
-      return await _laporanDariBaris(baris);
+      final Report hasil = await _laporanDariBaris(baris);
+      perubahanLaporanLokal.add(null);
+      return hasil;
     } on sb.PostgrestException catch (e) {
       if (e.code == 'SB002') {
         throw InvalidStatusTransitionException(
@@ -158,6 +167,7 @@ mixin SupabaseLaporanMixin on SupabaseSaberState {
   @override
   Future<void> hapusLaporan(String laporanId) async {
     await client.from('reports').delete().eq('id', laporanId);
+    perubahanLaporanLokal.add(null);
   }
 
   Future<Report> _laporanDariBaris(Map<String, dynamic> baris) async {

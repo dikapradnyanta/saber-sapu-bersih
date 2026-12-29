@@ -16,30 +16,34 @@ class PenyimpananLokal {
 
   /// Baca semua laporan yang tersimpan di perangkat.
   ///
-  /// Daftar kosong kalau belum ada data atau datanya rusak.
+  /// Daftar kosong kalau belum ada data, penyimpanan tidak tersedia, atau rusak.
   Future<List<Report>> bacaLaporan() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String? mentah = prefs.getString(kunciLaporan);
-    if (mentah == null || mentah.isEmpty) return <Report>[];
     try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? mentah = prefs.getString(kunciLaporan);
+      if (mentah == null || mentah.isEmpty) return <Report>[];
       final dynamic data = jsonDecode(mentah);
       if (data is! List) return <Report>[];
       return data
           .whereType<Map<String, dynamic>>()
           .map(Report.fromMap)
           .toList();
-    } on FormatException {
+    } catch (_) {
       return <Report>[];
     }
   }
 
   /// Simpan daftar laporan ke perangkat, menimpa data sebelumnya.
   Future<void> simpanLaporan(List<Report> laporan) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String mentah = jsonEncode(
-      laporan.map((Report r) => r.toMap()).toList(),
-    );
-    await prefs.setString(kunciLaporan, mentah);
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String mentah = jsonEncode(
+        laporan.map((Report r) => r.toMap()).toList(),
+      );
+      await prefs.setString(kunciLaporan, mentah);
+    } catch (_) {
+      // Abaikan jika penyimpanan lokal tidak tersedia (mis. di test terisolasi).
+    }
   }
 
   /// Hapus satu laporan dari perangkat.
