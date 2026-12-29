@@ -146,3 +146,11 @@ Screenshot aplikasi (perangkat Android):
 | Peringkat Warga | Profil Warga |
 | :---: | :---: |
 | ![Peringkat Warga](screenshots/03_peringkat.png) | ![Profil Warga](screenshots/04_profil_warga.png) |
+
+| Peta Tugas Petugas | Detail Tugas Petugas |
+| :---: | :---: |
+| ![Peta Tugas Petugas](screenshots/05_peta_petugas.png) | ![Detail Tugas Petugas](screenshots/06_detail_petugas.png) |
+
+| Riwayat Tugas Petugas | Profil Petugas |
+| :---: | :---: |
+| ![Riwayat Tugas Petugas](screenshots/08_riwayat_petugas.png) | ![Profil Petugas](screenshots/07_profil_petugas.png) |
