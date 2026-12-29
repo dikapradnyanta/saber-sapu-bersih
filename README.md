@@ -137,12 +137,12 @@ Aturan bisnis dan alur fitur diuji di folder `test/`:
 
 ## Screenshot
 
-Screenshot aplikasi (emulator Android):
+Screenshot aplikasi (perangkat Android):
 
-| Splash & Beranda Warga | Riwayat & Detail Laporan |
+| Beranda Warga | Detail Laporan |
 | :---: | :---: |
-| ![Beranda](screenshots/01_beranda.png) | ![Detail](screenshots/02_detail.png) |
+| ![Beranda Warga](screenshots/01_beranda.png) | ![Detail Laporan](screenshots/02_detail.png) |
 
-| Peringkat Warga | Tugas & Peta Petugas |
+| Peringkat Warga | Profil Warga |
 | :---: | :---: |
-| ![Peringkat](screenshots/03_peringkat.png) | ![Petugas](screenshots/04_petugas.png) |
+| ![Peringkat Warga](screenshots/03_peringkat.png) | ![Profil Warga](screenshots/04_profil_warga.png) |
