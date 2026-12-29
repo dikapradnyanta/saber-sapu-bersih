@@ -132,7 +132,7 @@ class _LembarPeringkatState extends State<LembarPeringkat> {
         SaberSpacing.pageMargin,
         SaberSpacing.xl,
         SaberSpacing.pageMargin,
-        SaberSpacing.lg,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,23 +161,30 @@ class _LembarPeringkatState extends State<LembarPeringkat> {
               children: [
                 KeyedSubtree(
                   key: _kunciViewport,
-                  child: ListView.separated(
-                    controller: _scrollController,
-                    padding: EdgeInsets.only(
-                      bottom: (saya != null && indexSaya >= 3) ? 80 : 0,
-                    ),
-                    itemCount: sisanya.length,
-                    separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: SaberColors.border),
-                    itemBuilder: (BuildContext context, int i) {
-                      final Profile p = sisanya[i];
-                      final bool adalahSaya = p.id == widget.idSaya;
-                      return BarisPeringkat(
-                        key: adalahSaya ? _kunciBarisSaya : null,
-                        peringkat: 4 + i,
-                        profil: p,
-                        poin: widget.poin(p),
-                        saya: adalahSaya,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _barisSayaTerlihat,
+                    builder: (BuildContext context, bool terlihat, _) {
+                      final bool adaPin =
+                          saya != null && indexSaya >= 3 && !terlihat;
+                      return ListView.separated(
+                        controller: _scrollController,
+                        padding: EdgeInsets.only(
+                          bottom: adaPin ? 84 : SaberSpacing.md,
+                        ),
+                        itemCount: sisanya.length,
+                        separatorBuilder: (_, __) =>
+                            const Divider(height: 1, color: SaberColors.border),
+                        itemBuilder: (BuildContext context, int i) {
+                          final Profile p = sisanya[i];
+                          final bool adalahSaya = p.id == widget.idSaya;
+                          return BarisPeringkat(
+                            key: adalahSaya ? _kunciBarisSaya : null,
+                            peringkat: 4 + i,
+                            profil: p,
+                            poin: widget.poin(p),
+                            saya: adalahSaya,
+                          );
+                        },
                       );
                     },
                   ),
@@ -186,7 +193,7 @@ class _LembarPeringkatState extends State<LembarPeringkat> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: 0,
+                    bottom: SaberSpacing.md,
                     child: ValueListenableBuilder<bool>(
                       valueListenable: _barisSayaTerlihat,
                       builder: (BuildContext context, bool terlihat, Widget? child) {
