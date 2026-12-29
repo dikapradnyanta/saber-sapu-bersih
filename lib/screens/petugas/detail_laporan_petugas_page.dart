@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:saber/core/formatters.dart';
 import 'package:saber/core/status_style.dart';
@@ -7,6 +8,7 @@ import 'package:saber/domain/report_status.dart';
 import 'package:saber/models.dart';
 import 'package:saber/services/repositories.dart';
 import 'package:saber/services/repository_scope.dart';
+import 'package:saber/state/saber_state.dart';
 import 'package:saber/widgets.dart';
 import 'bukti_selesai_petugas_page.dart';
 import 'widgets/ai_saran_card.dart';
@@ -102,6 +104,14 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
 
   bool get _adalahPetugas => widget.peranPengguna == UserRole.petugas;
 
+  void _terapkanKeStateGlobal(Report hasil) {
+    try {
+      context.read<SaberState>().terapkanOptimistik(hasil);
+    } on ProviderNotFoundException {
+      // Diabaikan saat halaman dibuka tanpa Provider<SaberState> (mis. di test).
+    }
+  }
+
   ReportStatus? get _statusBerikutnya {
     for (final ReportStatus kandidat in nextStatuses(_laporan.status)) {
       if (kandidat != ReportStatus.ditolak &&
@@ -135,6 +145,7 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
           _tindakanDipilih = _statusBerikutnya;
         });
         widget.onStatusBerubah?.call(hasil);
+        _terapkanKeStateGlobal(hasil);
         await _muatInfoTambahan();
         if (!mounted) return;
         _tampilkanPesan('Tugas ditandai selesai.');
@@ -175,6 +186,7 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
         _sedangMemprosesAksi = false;
       });
       widget.onStatusBerubah?.call(terbaru);
+      _terapkanKeStateGlobal(terbaru);
       await _muatInfoTambahan();
       if (!mounted) return;
       _tampilkanPesan('Status laporan diperbarui menjadi ${statusLabel(tujuan)}.');
@@ -600,6 +612,9 @@ class _DetailLaporanPetugasPageState extends State<DetailLaporanPetugasPage> {
                       const SizedBox(height: SaberSpacing.lg),
                     ],
                     BagianRiwayatStatus(
+                      statusSaatIni: _laporan.status,
+                      dibuatPada: _laporan.dibuatPada,
+                      selesaiPada: _laporan.selesaiPada,
                       sedangMemuat: _sedangMemuatInfo,
                       errorInfo: _errorInfo,
                       riwayat: _riwayatStatus,
