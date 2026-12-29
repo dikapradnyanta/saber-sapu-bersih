@@ -215,6 +215,8 @@ class _PilihTitikLokasiPageState extends State<PilihTitikLokasiPage> {
                   options: MapOptions(
                     initialCenter: widget.awal,
                     initialZoom: 16,
+                    maxZoom: saberMapMaxZoom,
+                    cameraConstraint: saberMapBoundsConstraint,
                     onTap: (TapPosition _, LatLng point) => _tapPeta(point),
                     onPositionChanged: _petaGeser,
                   ),

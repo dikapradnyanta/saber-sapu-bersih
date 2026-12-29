@@ -206,6 +206,8 @@ class _PetaLaporanPetugasPageState extends State<PetaLaporanPetugasPage> {
           options: MapOptions(
             initialCenter: _laporanValid.isEmpty ? _pusatDenpasar : pusatAwal,
             initialZoom: 13,
+            maxZoom: saberMapMaxZoom,
+            cameraConstraint: saberMapBoundsConstraint,
           ),
           children: [
             saberOsmTileLayer(),

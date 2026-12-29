@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
 
 import 'package:saber/core/formatters.dart';
 import 'package:saber/core/theme.dart';
@@ -10,6 +11,7 @@ import 'package:saber/services/lokasi.dart';
 import 'package:saber/models.dart';
 import 'package:saber/services/repositories.dart';
 import 'package:saber/services/repository_scope.dart';
+import 'package:saber/state/saber_state.dart';
 import 'package:saber/domain/ai_saran.dart';
 import 'package:saber/domain/duplicate.dart';
 import 'laporan_terkirim_page.dart';
@@ -107,6 +109,11 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
         aiSkor: _saran?.skor,
       );
       if (!mounted) return;
+      try {
+        context.read<SaberState>().terapkanOptimistik(laporan);
+      } on ProviderNotFoundException {
+        // Diabaikan saat form dibuka tanpa Provider<SaberState>.
+      }
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => LaporanTerkirimPage(nomorTiket: nomorTiket(laporan.id)),

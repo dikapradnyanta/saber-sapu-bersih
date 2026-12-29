@@ -110,6 +110,7 @@ class _RiwayatTugasPetugasPageState extends State<RiwayatTugasPetugasPage> {
     final List<Report> daftar = _filterRiwayat(state.laporan);
 
     return RefreshIndicator(
+      color: SaberColors.primary,
       onRefresh: _muatUlang,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:saber/core/app_router.dart';
 import 'package:saber/core/theme.dart';
@@ -50,11 +49,13 @@ class _SplashPageState extends State<SplashPage> {
     return Scaffold(
       backgroundColor: SaberColors.primaryDark,
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/img/image-b75f25.png',
+              'assets/img/saber_splash_bg.jpg',
               fit: BoxFit.cover,
+              alignment: const Alignment(0, 0.25),
             ),
           ),
           Positioned.fill(
@@ -64,44 +65,31 @@ class _SplashPageState extends State<SplashPage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    SaberColors.primaryDark.withValues(alpha: 0.45),
-                    const Color(0xFF111814).withValues(alpha: 0.60),
-                    SaberColors.primaryDark.withValues(alpha: 0.55),
+                    SaberColors.primaryDark.withValues(alpha: 0.60),
+                    const Color(0xFF111814).withValues(alpha: 0.30),
+                    Colors.transparent,
                   ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: 0.85,
-                child: SvgPicture.asset(
-                  'assets/img/saber_splash_botanical.svg',
-                  fit: BoxFit.fitWidth,
+                  stops: const [0.0, 0.45, 0.85],
                 ),
               ),
             ),
           ),
           SafeArea(
-            child: Center(
+            child: SizedBox.expand(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: SaberSpacing.pageMargin,
                   vertical: SaberSpacing.xxl,
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    const Spacer(flex: 1),
                     Image.asset(
                       'assets/img/saber_icon_white.png',
-                      width: 120,
+                      width: 96,
                       fit: BoxFit.contain,
                     ),
-                    const SizedBox(height: SaberSpacing.lg),
+                    const SizedBox(height: SaberSpacing.md),
                     Text(
                       'SaBer',
                       style: SaberTypography.displayLg.copyWith(
@@ -112,9 +100,10 @@ class _SplashPageState extends State<SplashPage> {
                     Text(
                       'Sapu Bersih Sampah Liar',
                       style: SaberTypography.bodyMd.copyWith(
-                        color: SaberColors.onPrimary,
+                        color: SaberColors.onPrimary.withValues(alpha: 0.92),
                       ),
                     ),
+                    const Spacer(flex: 4),
                   ],
                 ),
               ),

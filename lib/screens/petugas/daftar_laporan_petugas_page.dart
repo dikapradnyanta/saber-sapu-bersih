@@ -120,6 +120,7 @@ class _DaftarLaporanPetugasPageState extends State<DaftarLaporanPetugasPage> {
 
     if (state.laporan.isEmpty) {
       return RefreshIndicator(
+        color: SaberColors.primary,
         onRefresh: _muatLaporan,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -169,6 +170,7 @@ class _DaftarLaporanPetugasPageState extends State<DaftarLaporanPetugasPage> {
         daftarTampil.where(_lokasiValid).toList();
 
     return RefreshIndicator(
+      color: SaberColors.primary,
       onRefresh: _muatLaporan,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

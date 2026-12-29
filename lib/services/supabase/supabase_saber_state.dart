@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import 'package:saber/models/pengajuan_petugas.dart';
@@ -31,6 +33,10 @@ abstract class SupabaseSaberState
 
   /// Profil akun yang sedang masuk, null kalau belum ada sesi.
   Profile? pengguna;
+
+  /// Stream lokal untuk memberi tahu UI segera setelah mutasi laporan berhasil.
+  final StreamController<void> perubahanLaporanLokal =
+      StreamController<void>.broadcast();
 
   /// Ambil profil satu akun dari tabel `profiles`.
   ///

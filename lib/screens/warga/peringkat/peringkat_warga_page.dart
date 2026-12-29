@@ -113,10 +113,11 @@ class _PeringkatWargaPageState extends State<PeringkatWargaPage> {
                       poin: _poin,
                       onUbahPeriode: (Periode p) => setState(() => _periode = p),
                     ),
-                    // Lembar putih naik sedikit menutup panggung hijau.
+                    // Latar hijau di belakang sudut membulat lembar putih agar
+                    // menyatu dengan bagian bawah panggung tanpa celah di bawah.
                     Expanded(
-                      child: Transform.translate(
-                        offset: const Offset(0, -20),
+                      child: ColoredBox(
+                        color: const Color(0xFF3FCB2B),
                         child: LembarPeringkat(
                           profil: semua,
                           idSaya: idSaya,
